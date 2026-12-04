@@ -7,6 +7,7 @@ import Login from './pages/Login'
 import Painel from './pages/Painel'
 import Reunioes from './pages/Reunioes'
 import Atletica from './pages/Atletica'
+import Realizadas from './pages/Realizadas'
 import './theme.css'
 
 function App() {
@@ -27,6 +28,7 @@ function App() {
         <Route index element={<Painel usuario={sessao.user} />} />
         <Route path="reunioes" element={<Reunioes />} />
         <Route path="atletica/:id" element={<Atletica />} />
+        <Route path="realizadas" element={<Realizadas />} />
         <Route path="*" element={<Navigate to="/" />} />
       </Route>
     </Routes>

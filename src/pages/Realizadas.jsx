@@ -1,0 +1,101 @@
+import { useMemo, useState } from 'react'
+import { Link } from 'react-router-dom'
+import { supabase } from '../lib/supabase'
+import { useDados } from '../lib/useDados'
+import { TIPOS, fmtDataHora, fmtMes } from '../lib/regras'
+import { Pill } from '../components/ui'
+
+const ABAS = ['todas', 'apresentacao', 'a_pedido', '6_meses', '3_meses', 'troca_gestao']
+
+export default function Realizadas() {
+  const { atleticas, reunioes, carregando, erro, recarregar } = useDados()
+  const [aba, setAba] = useState('todas')
+  const [busca, setBusca] = useState('')
+  const [editando, setEditando] = useState(null) // id da reunião cujo resumo está sendo editado
+  const [texto, setTexto] = useState('')
+
+  const porId = Object.fromEntries(atleticas.map((a) => [a.id, a]))
+
+  const realizadas = reunioes
+    .filter((r) => r.status === 'realizada')
+    .filter((r) => aba === 'todas' || r.tipo === aba)
+    .filter((r) => !busca || porId[r.atletica_id]?.nome.toLowerCase().includes(busca.toLowerCase()))
+    .sort((a, b) => new Date(b.data ?? 0) - new Date(a.data ?? 0))
+
+  const meses = useMemo(() => {
+    const g = {}
+    for (const r of realizadas) (g[r.data ? fmtMes(r.data) : 'Sem data'] ??= []).push(r)
+    return Object.entries(g)
+  }, [realizadas])
+
+  async function salvarResumo(id) {
+    await supabase.from('reunioes').update({ pauta: texto || null }).eq('id', id)
+    setEditando(null)
+    recarregar()
+  }
+
+  if (carregando) return <p className="legenda">Carregando…</p>
+
+  return (
+    <>
+      <header className="topo">
+        <div>
+          <h1>Reuniões realizadas</h1>
+          <p className="legenda">{realizadas.length} reunião(ões) · da mais recente para a mais antiga</p>
+        </div>
+        <div>
+          <label htmlFor="busca-r" className="sr-only">Buscar atlética</label>
+          <input id="busca-r" type="search" placeholder="Buscar atlética…" value={busca} onChange={(e) => setBusca(e.target.value)}
+            style={{ minHeight: 44, width: 240, border: '1px solid #CFD0D4', borderRadius: 12, padding: '0 14px' }} />
+        </div>
+      </header>
+
+      <div role="group" aria-label="Tipo de reunião" style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+        {ABAS.map((t) => (
+          <button key={t} className="chip" aria-pressed={aba === t} onClick={() => setAba(t)}>
+            {t === 'todas' ? 'Todas' : TIPOS[t].rotulo}
+          </button>
+        ))}
+      </div>
+
+      {erro && <p className="erro">Erro ao carregar dados: {erro}</p>}
+      {meses.length === 0 && <div className="cartao"><p className="legenda">Nenhuma reunião realizada com esse filtro.</p></div>}
+
+      {meses.map(([mes, itens]) => (
+        <section className="cartao" key={mes} style={{ gap: 4 }}>
+          <h2 style={{ marginBottom: 8 }}>{mes}</h2>
+          {itens.map((r) => (
+            <article key={r.id} style={{ borderTop: '1px solid #F0F0F2', padding: '16px 0', display: 'flex', flexDirection: 'column', gap: 10 }}>
+              <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 12 }}>
+                <div className="data">{r.data ? fmtDataHora(r.data) : 'Sem data'}</div>
+                <Link to={`/atletica/${r.atletica_id}`} style={{ fontWeight: 700, fontSize: 16, flex: '1 1 200px' }}>
+                  {porId[r.atletica_id]?.nome}
+                </Link>
+                <Pill cor={TIPOS[r.tipo]?.cor}>{TIPOS[r.tipo]?.rotulo}</Pill>
+              </div>
+              {editando === r.id ? (
+                <div className="campo">
+                  <label htmlFor={'res-' + r.id}>Resumo da reunião</label>
+                  <textarea id={'res-' + r.id} rows="5" value={texto} onChange={(e) => setTexto(e.target.value)} />
+                  <div style={{ display: 'flex', gap: 8 }}>
+                    <button className="btn" onClick={() => salvarResumo(r.id)}>Salvar</button>
+                    <button className="chip" onClick={() => setEditando(null)}>Cancelar</button>
+                  </div>
+                </div>
+              ) : (
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, alignItems: 'flex-start' }}>
+                  <p style={{ margin: 0, flex: '1 1 400px', lineHeight: 1.6, whiteSpace: 'pre-line', color: r.pauta ? 'inherit' : 'var(--texto-suave)' }}>
+                    {r.pauta || 'Sem resumo.'}
+                  </p>
+                  <button className="chip" onClick={() => { setEditando(r.id); setTexto(r.pauta ?? '') }}>
+                    {r.pauta ? 'Editar resumo' : 'Adicionar resumo'}
+                  </button>
+                </div>
+              )}
+            </article>
+          ))}
+        </section>
+      ))}
+    </>
+  )
+}
