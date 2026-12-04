@@ -44,6 +44,30 @@ function ReelsCelula({ a, onSalvar }) {
   )
 }
 
+// Lista compacta de pendências: uma linha por atlética, com rolagem se passar de ~8 itens.
+function ListaPendencias({ titulo, cor, fundo, itens, vazio }) {
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 6, minWidth: 0 }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+        <span style={{ width: 10, height: 10, borderRadius: '50%', background: cor }} aria-hidden="true" />
+        <strong style={{ fontSize: 15 }}>{titulo}</strong>
+        <span className="legenda" style={{ fontSize: 13 }}>({itens.length})</span>
+      </div>
+      {itens.length === 0 ? <p className="legenda" style={{ fontSize: 13 }}>{vazio}</p> : (
+        <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'flex', flexDirection: 'column', gap: 4, maxHeight: 320, overflowY: 'auto' }}>
+          {itens.map((i) => (
+            <li key={i.id} style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '6px 10px', borderRadius: 8, background: fundo, fontSize: 14 }}>
+              <Link to={`/atletica/${i.id}`} style={{ fontWeight: 700, flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{i.nome}</Link>
+              {i.info && <span className="legenda" style={{ fontSize: 13, whiteSpace: 'nowrap' }}>{i.info}</span>}
+              {i.destaque && <strong style={{ color: 'var(--vermelho-escuro)', fontSize: 13, whiteSpace: 'nowrap' }}>{i.destaque}</strong>}
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  )
+}
+
 export default function Painel({ usuario }) {
   const { atleticas, reunioes, carregando, erro, recarregar } = useDados()
   const [filtro, setFiltro] = useState('todas')
@@ -111,21 +135,12 @@ export default function Painel({ usuario }) {
       <div className="linha">
         <section className="cartao" style={{ flexGrow: 3 }}>
           <h2>Precisa da sua atenção</h2>
-          {reelsPend.map((a) => (
-            <div className="aviso" key={'r' + a.id}>
-              <span className="ponto" />
-              <div><strong><Link to={`/atletica/${a.id}`}>{a.nome}</Link> · faltam {reelsFaltando(a)} reels</strong>
-                <span className="legenda">Reels {a.reels_postados ?? 0}/{reelsDevidos(a) ?? '?'}</span></div>
-            </div>
-          ))}
-          {storiesBaixo.map((a) => (
-            <div className="aviso amarelo" key={'st' + a.id}>
-              <span className="ponto" />
-              <div><strong><Link to={`/atletica/${a.id}`}>{a.nome}</Link> · stories abaixo de 50%</strong>
-                {a.pendencia_stories && <span className="legenda">{a.pendencia_stories}</span>}</div>
-            </div>
-          ))}
-          {!reelsPend.length && !storiesBaixo.length && <p className="legenda">Nenhuma pendência das atléticas.</p>}
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: 16, alignItems: 'start' }}>
+            <ListaPendencias titulo="Reels" cor="var(--vermelho)" fundo="#FDF1F1" vazio="Nenhuma pendência de reels."
+              itens={reelsPend.map((a) => ({ id: a.id, nome: a.nome, info: `${a.reels_postados ?? 0}/${reelsDevidos(a)}`, destaque: `−${reelsFaltando(a)}` }))} />
+            <ListaPendencias titulo="Stories < 50%" cor="#C98200" fundo="#FFF6E5" vazio="Nenhuma pendência de stories."
+              itens={storiesBaixo.map((a) => ({ id: a.id, nome: a.nome, info: a.pendencia_stories || '' }))} />
+          </div>
         </section>
 
         <section className="cartao" style={{ flexGrow: 2 }}>
