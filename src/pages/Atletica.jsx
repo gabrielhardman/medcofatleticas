@@ -89,6 +89,12 @@ export default function Atletica() {
     carregar()
   }
 
+  async function excluirReuniao(r) {
+    if (!window.confirm(`Excluir esta reunião${r.data ? ' de ' + fmtDataHora(r.data) : ''}? Isso não pode ser desfeito.`)) return
+    await supabase.from('reunioes').delete().eq('id', r.id)
+    carregar()
+  }
+
   async function mudarStatusReuniao(rid, status) {
     await supabase.from('reunioes').update({ status }).eq('id', rid)
     carregar()
@@ -256,6 +262,7 @@ export default function Atletica() {
                 <button className="chip" onClick={() => mudarStatusReuniao(r.id, 'cancelada')}>Cancelar</button>
               </>
             )}
+            <button className="chip" style={{ color: 'var(--vermelho-escuro)' }} onClick={() => excluirReuniao(r)}>Excluir</button>
           </div>
         ))}
       </section>

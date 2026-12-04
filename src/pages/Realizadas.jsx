@@ -37,6 +37,13 @@ export default function Realizadas() {
     return Object.entries(g)
   }, [realizadas])
 
+  async function excluir(r) {
+    const nome = porId[r.atletica_id]?.nome ?? 'esta atlética'
+    if (!window.confirm(`Excluir a reunião de ${nome}${r.data ? ' em ' + fmtDataHora(r.data) : ''}? Isso não pode ser desfeito.`)) return
+    await supabase.from('reunioes').delete().eq('id', r.id)
+    recarregar()
+  }
+
   async function salvarResumo(id) {
     await supabase.from('reunioes').update({ pauta: texto || null }).eq('id', id)
     setEditando(null)
@@ -110,9 +117,12 @@ export default function Realizadas() {
                   <p style={{ margin: 0, flex: '1 1 400px', lineHeight: 1.6, whiteSpace: 'pre-line', color: r.pauta ? 'inherit' : 'var(--texto-suave)' }}>
                     {r.pauta || 'Sem resumo.'}
                   </p>
-                  <button className="chip" onClick={() => { setEditando(r.id); setTexto(r.pauta ?? '') }}>
-                    {r.pauta ? 'Editar resumo' : 'Adicionar resumo'}
-                  </button>
+                  <div style={{ display: 'flex', gap: 8 }}>
+                    <button className="chip" onClick={() => { setEditando(r.id); setTexto(r.pauta ?? '') }}>
+                      {r.pauta ? 'Editar resumo' : 'Adicionar resumo'}
+                    </button>
+                    <button className="chip" style={{ color: 'var(--vermelho-escuro)' }} onClick={() => excluir(r)}>Excluir</button>
+                  </div>
                 </div>
               )}
             </article>

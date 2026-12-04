@@ -56,6 +56,12 @@ export default function Reunioes({ modo = 'futuras' }) {
     if (!error) { setForm((f) => ({ ...f, data: '', pauta: '' })); recarregar() }
   }
 
+  async function excluir(x) {
+    if (!window.confirm(`Excluir a reunião de ${x.atletica?.nome ?? ''} em ${fmtDataHora(x.data)}? Isso não pode ser desfeito.`)) return
+    await supabase.from('reunioes').delete().eq('id', x.id)
+    recarregar()
+  }
+
   async function marcarRealizada(id) {
     await supabase.from('reunioes').update({ status: 'realizada' }).eq('id', id)
     recarregar()
@@ -103,7 +109,10 @@ export default function Reunioes({ modo = 'futuras' }) {
                   <Pill cor={TIPOS[x.tipo].cor}>{TIPOS[x.tipo].rotulo}</Pill>
                   {x.sugestao
                     ? <button className="chip" onClick={() => preencher(x)}>Agendar</button>
-                    : <button className="chip" onClick={() => marcarRealizada(x.id)}>Marcar realizada</button>}
+                    : <>
+                        <button className="chip" onClick={() => marcarRealizada(x.id)}>Marcar realizada</button>
+                        <button className="chip" style={{ color: 'var(--vermelho-escuro)' }} onClick={() => excluir(x)}>Excluir</button>
+                      </>}
                 </div>
               ))}
             </div>
