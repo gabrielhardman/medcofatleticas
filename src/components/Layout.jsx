@@ -32,10 +32,10 @@ export default function Layout({ usuario }) {
           <NavLink to="/realizadas"><Icone nome="check" />Reuniões realizadas</NavLink>
           <NavLink to="/mensagens"><Icone nome="mensagem" />Mensagens prontas</NavLink>
           <NavLink to="/manual"><Icone nome="livro" />Manual de monitoramento</NavLink>
+          <NavLink to="/links"><Icone nome="estrela" />Links importantes</NavLink>
           <a href="https://drive.google.com/file/d/1O0WKAdalR21PwLkrcAxnzmN1kkE0wqEC/view?usp=sharing" target="_blank" rel="noreferrer">
             <Icone nome="link" />Manual parceria <span aria-hidden="true" style={{ marginLeft: 'auto', fontSize: 13 }}>↗</span>
           </a>
-          <NavLink to="/links"><Icone nome="estrela" />Links importantes</NavLink>
         </nav>
 
         <div className="menu-rodape">
