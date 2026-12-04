@@ -41,7 +41,14 @@ export function sugestoes(atleticas, reunioes, hoje = new Date()) {
       const alvo = menosMeses(a.fim_contrato, meses)
       const diff = (alvo - hoje) / DIA
       if (diff < -JANELA_ATRASO_DIAS || diff > JANELA_FUTURO_DIAS) continue
-      const jaTem = reunioes.some((r) => r.atletica_id === a.id && r.tipo === tipo && r.status !== 'cancelada')
+      // Uma reunião só aparece num lugar: se a atlética já tem reunião de balanço marcada
+      // (6 ou 3 meses, qualquer data), ou já fez uma perto dessa data, não sugerimos outra.
+      const jaTem = reunioes.some((r) => {
+        if (r.atletica_id !== a.id || r.status === 'cancelada') return false
+        if (r.tipo !== '6_meses' && r.tipo !== '3_meses') return false
+        if (r.status === 'agendada' || r.tipo === tipo) return true
+        return r.data && Math.abs(new Date(r.data) - alvo) <= JANELA_ATRASO_DIAS * DIA
+      })
       if (jaTem) continue
       lista.push({ sugestao: true, atletica_id: a.id, atletica: a, tipo, alvo, atrasada: diff < 0 })
     }
