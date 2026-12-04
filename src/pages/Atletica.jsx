@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import { STATUS, STORIES_COR, TIPOS, reelsDevidos, reelsFaltando, temPendenciaReels, fmtData, fmtDataHora } from '../lib/regras'
-import { Numero, Pill } from '../components/ui'
+import { BotaoWhats, Numero, Pill } from '../components/ui'
 import EditarReuniao from '../components/EditarReuniao'
 
 // Campos editáveis da ficha, na ordem em que aparecem no formulário.
@@ -12,6 +12,7 @@ const CAMPOS = [
   { k: 'cidade', r: 'Cidade' },
   { k: 'estado', r: 'Estado (UF)' },
   { k: 'instagram', r: 'Instagram (link)' },
+  { k: 'grupo_whatsapp', r: 'Grupo do WhatsApp (link de convite)' },
   { k: 'tipo', r: 'Plano', op: ['', 'Premium', 'Elite'] },
   { k: 'status', r: 'Status', op: ['', 'Concluído', 'Reunião marcada', 'Agendar reunião'] },
   { k: 'proximidade', r: 'Proximidade' },
@@ -127,6 +128,11 @@ export default function Atletica() {
           </div>
         </div>
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12 }}>
+          {a.grupo_whatsapp && (
+            <a className="chip" style={{ display: 'inline-flex', alignItems: 'center', gap: 8, textDecoration: 'none' }} href={a.grupo_whatsapp} target="_blank" rel="noreferrer">
+              <BotaoWhats url={a.grupo_whatsapp} tamanho={26} soIcone />Grupo do WhatsApp
+            </a>
+          )}
           {a.instagram && <a className="chip" style={{ display: 'inline-flex', alignItems: 'center', textDecoration: 'none' }} href={a.instagram} target="_blank" rel="noreferrer">Instagram</a>}
           {!editando && <button className="btn" onClick={abrirEdicao}>Editar ficha</button>}
         </div>

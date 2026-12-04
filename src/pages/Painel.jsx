@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import { useDados } from '../lib/useDados'
 import { CORES_PILL, STATUS, STORIES_COR, TIPOS, reelsDevidos, reelsFaltando, LIMITE_PENDENCIA_REELS, temPendenciaReels, arrobaInsta, fmtData, mesesParceria, tempoDesdeInicio, tempoParaFim, fmtDataHora, sugestoes } from '../lib/regras'
-import { Icone, Numero, Pill } from '../components/ui'
+import { BotaoWhats, Icone, Numero, Pill } from '../components/ui'
 import Calendario from '../components/Calendario'
 
 const FILTROS = [
@@ -174,7 +174,7 @@ export default function Painel({ usuario }) {
         </div>
         <div className="tabela-box">
           <table>
-            <thead><tr><th>Atlética</th><th>Cidade</th><th>Plano</th><th>Reels</th><th>Stories</th><th>Tempo desde o início</th><th>Tempo para o fim</th><th>Contrato</th><th>Status</th></tr></thead>
+            <thead><tr><th>Atlética</th><th>Grupo</th><th>Cidade</th><th>Plano</th><th>Reels</th><th>Stories</th><th>Tempo desde o início</th><th>Tempo para o fim</th><th>Contrato</th><th>Status</th></tr></thead>
             <tbody>
               {linhas.map((a) => (
                 <tr key={a.id}>
@@ -189,6 +189,7 @@ export default function Painel({ usuario }) {
                       </div>
                     </div>
                   </td>
+                  <td style={{ textAlign: 'center' }}><BotaoWhats url={a.grupo_whatsapp} nome={a.nome} /></td>
                   <td>{a.cidade ? `${a.cidade}/${a.estado}` : '—'}</td>
                   <td>{a.tipo || '—'}</td>
                   <td>
