@@ -29,3 +29,14 @@ export function Icone({ nome, tamanho = 20 }) {
     </svg>
   )
 }
+
+// Número da atlética num círculo vermelho.
+export function Numero({ n, tamanho = 28 }) {
+  if (n === null || n === undefined) return null
+  return (
+    <span aria-label={`Número ${n}`} style={{
+      flex: 'none', display: 'inline-grid', placeItems: 'center', width: tamanho, height: tamanho, borderRadius: '50%',
+      background: 'var(--vermelho)', color: '#fff', fontSize: Math.round(tamanho * 0.46), fontWeight: 700, lineHeight: 1,
+    }}>{n}</span>
+  )
+}

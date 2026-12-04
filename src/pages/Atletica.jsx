@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import { STATUS, STORIES_COR, TIPOS, reelsDevidos, reelsFaltando, temPendenciaReels, fmtData, fmtDataHora } from '../lib/regras'
-import { Pill } from '../components/ui'
+import { Numero, Pill } from '../components/ui'
 import EditarReuniao from '../components/EditarReuniao'
 
 // Campos editáveis da ficha, na ordem em que aparecem no formulário.
@@ -119,7 +119,7 @@ export default function Atletica() {
       <header className="topo">
         <div>
           <p className="legenda">{[a.faculdade, a.cidade && `${a.cidade}/${a.estado}`].filter(Boolean).join(' · ')}</p>
-          <h1>{a.nome}</h1>
+          <h1 style={{ display: 'flex', alignItems: 'center', gap: 12 }}><Numero n={a.numero} tamanho={40} />{a.nome}</h1>
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 8 }}>
             {a.tipo && <Pill cor={a.tipo === 'Elite' ? 'roxo' : 'azul'}>{a.tipo}</Pill>}
             {a.status && <span className="pill" style={STATUS[a.status]}>{a.status}</span>}

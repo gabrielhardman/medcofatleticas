@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import { useDados } from '../lib/useDados'
 import { CORES_PILL, STATUS, STORIES_COR, TIPOS, reelsDevidos, reelsFaltando, LIMITE_PENDENCIA_REELS, temPendenciaReels, arrobaInsta, fmtData, mesesParceria, tempoDesdeInicio, tempoParaFim, fmtDataHora, sugestoes } from '../lib/regras'
-import { Icone, Pill } from '../components/ui'
+import { Icone, Numero, Pill } from '../components/ui'
 import Calendario from '../components/Calendario'
 
 const FILTROS = [
@@ -179,10 +179,15 @@ export default function Painel({ usuario }) {
               {linhas.map((a) => (
                 <tr key={a.id}>
                   <td>
-                    <Link to={`/atletica/${a.id}`} style={{ fontWeight: 700 }}>{a.nome}</Link>
-                    {a.instagram && (
-                      <div><a href={a.instagram} target="_blank" rel="noreferrer" style={{ fontSize: 13, color: 'var(--texto-suave)' }}>{arrobaInsta(a.instagram)}</a></div>
-                    )}
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                      <Numero n={a.numero} />
+                      <div>
+                        <Link to={`/atletica/${a.id}`} style={{ fontWeight: 700 }}>{a.nome}</Link>
+                        {a.instagram && (
+                          <div><a href={a.instagram} target="_blank" rel="noreferrer" style={{ fontSize: 13, color: 'var(--texto-suave)' }}>{arrobaInsta(a.instagram)}</a></div>
+                        )}
+                      </div>
+                    </div>
                   </td>
                   <td>{a.cidade ? `${a.cidade}/${a.estado}` : '—'}</td>
                   <td>{a.tipo || '—'}</td>
