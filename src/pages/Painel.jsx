@@ -4,6 +4,7 @@ import { supabase } from '../lib/supabase'
 import { useDados } from '../lib/useDados'
 import { STATUS, STORIES_COR, TIPOS, reelsDevidos, arrobaInsta, fmtData, mesesParceria, tempoDesdeInicio, tempoParaFim, fmtDataHora, sugestoes } from '../lib/regras'
 import { Icone, Pill } from '../components/ui'
+import Calendario from '../components/Calendario'
 
 const FILTROS = [
   { id: 'todas', rotulo: 'Todas' },
@@ -147,6 +148,7 @@ export default function Painel({ usuario }) {
             </div>
           ))}
           <Link to="/reunioes" style={{ fontWeight: 700 }}>Ver agenda completa</Link>
+          <Calendario reunioes={reunioes} porId={porId} />
         </section>
       </div>
 
