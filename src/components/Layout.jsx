@@ -9,7 +9,7 @@ export default function Layout() {
         <div className="marca"><img src="/medcof-icon.png" alt="" />medcof</div>
         <nav aria-label="Menu principal">
           <NavLink to="/" end><Icone nome="painel" />Painel</NavLink>
-          <NavLink to="/reunioes"><Icone nome="reunioes" />Reuniões</NavLink>
+          <NavLink to="/reunioes"><Icone nome="reunioes" />Reuniões futuras</NavLink>
           <NavLink to="/realizadas"><Icone nome="check" />Reuniões realizadas</NavLink>
         </nav>
         <button className="sair" onClick={() => supabase.auth.signOut()}><Icone nome="sair" />Sair</button>

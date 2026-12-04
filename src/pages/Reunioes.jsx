@@ -66,7 +66,7 @@ export default function Reunioes() {
     <>
       <header className="topo">
         <div>
-          <h1>Reuniões</h1>
+          <h1>Reuniões futuras</h1>
           <p className="legenda">O app sugere as reuniões de 6 e 3 meses pelas datas de contrato; você só confirma o horário.</p>
         </div>
         <div role="group" aria-label="Tipo de reunião" style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
