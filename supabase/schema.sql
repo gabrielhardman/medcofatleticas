@@ -69,6 +69,6 @@ grant select, insert, update, delete on public.mensagens to authenticated;
 
 -- Campos adicionados depois
 alter table public.atleticas add column if not exists grupo_whatsapp text;
-alter table public.atleticas add column if not exists notas text; -- bloco de notas de pendências
+-- observacoes = bloco de pendências (bolinha amarela no painel)
 
 -- Multiusuário: cada atlética/reunião tem um dono (auth.uid()). Ver migração "multiusuario_dono" no Supabase.

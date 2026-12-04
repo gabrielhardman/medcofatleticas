@@ -28,7 +28,6 @@ const CAMPOS = [
   { k: 'pendencia_stories', r: 'Pendência de stories' },
   { k: 'integrantes', r: 'Integrantes (um por linha: Nome - Cargo)', longo: true },
   { k: 'entregaveis', r: 'Entregáveis', longo: true },
-  { k: 'observacoes', r: 'Observações / última reunião', longo: true },
 ]
 
 const DIA = 86400000
@@ -139,7 +138,7 @@ export default function Atletica() {
 
       {msg && <p className="legenda" role="status">{msg}</p>}
 
-      {!editando && <BlocoNotas atletica={a} onSalvo={(v) => setA({ ...a, notas: v })} />}
+      {!editando && <BlocoNotas atletica={a} onSalvo={(v) => setA({ ...a, observacoes: v })} />}
 
       {editando ? (
         <form className="cartao" onSubmit={salvar}>
@@ -238,16 +237,10 @@ export default function Atletica() {
             )}
           </section>
 
-          <div className="linha">
-            <section className="cartao">
-              <h2>Entregáveis do contrato</h2>
-              <p style={{ margin: 0, whiteSpace: 'pre-line', lineHeight: 1.6 }}>{a.entregaveis || '—'}</p>
-            </section>
-            <section className="cartao">
-              <h2>Observações</h2>
-              <p style={{ margin: 0, whiteSpace: 'pre-line', lineHeight: 1.6 }}>{a.observacoes || '—'}</p>
-            </section>
-          </div>
+          <section className="cartao">
+            <h2>Entregáveis do contrato</h2>
+            <p style={{ margin: 0, whiteSpace: 'pre-line', lineHeight: 1.6 }}>{a.entregaveis || '—'}</p>
+          </section>
         </>
       )}
 
