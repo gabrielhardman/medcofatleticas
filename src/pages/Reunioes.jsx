@@ -6,7 +6,7 @@ import { TIPOS, fmtData, fmtDataHora, fmtMes, sugestoes } from '../lib/regras'
 import { Pill } from '../components/ui'
 import EditarReuniao from '../components/EditarReuniao'
 
-const ABAS = ['todas', '6_meses', '3_meses', 'a_pedido', 'troca_gestao']
+const ABAS = ['todas', 'apresentacao', '6_meses', '3_meses', 'a_pedido', 'troca_gestao']
 
 // modo 'futuras': só reuniões já marcadas. modo 'sugeridas': sugestões do app (inclusive as com data prevista já passada).
 export default function Reunioes({ modo = 'futuras' }) {
@@ -152,7 +152,7 @@ export default function Reunioes({ modo = 'futuras' }) {
             <div className="campo">
               <span>Motivo</span>
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
-                {['a_pedido', '6_meses', '3_meses', 'troca_gestao'].map((t) => (
+                {['apresentacao', 'a_pedido', '6_meses', '3_meses', 'troca_gestao'].map((t) => (
                   <button type="button" key={t} className="chip" aria-pressed={form.tipo === t} onClick={() => setForm({ ...form, tipo: t })}>
                     {TIPOS[t].rotulo}
                   </button>
