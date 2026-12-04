@@ -108,6 +108,31 @@ export default function Painel({ usuario }) {
 
   if (carregando) return <p className="legenda">Carregando…</p>
 
+  // Conta nova, sem atléticas: tela de boas-vindas com cadastro e importação.
+  if (!atleticas.length) return (
+    <>
+      <header className="topo">
+        <div>
+          <p className="legenda">{hoje.toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}</p>
+          <h1>Olá, {usuario?.user_metadata?.nome || usuario?.email?.split('@')[0]}</h1>
+        </div>
+      </header>
+      {erro && <p className="erro">Erro ao carregar dados: {erro}</p>}
+      <section className="cartao" style={{ alignItems: 'flex-start', gap: 16, padding: 32 }}>
+        <h2 style={{ fontSize: 24 }}>Bem-vindo! Vamos montar o seu painel</h2>
+        <p style={{ margin: 0, lineHeight: 1.6, maxWidth: 640 }}>
+          Seu painel ainda está vazio. Cadastre as atléticas que você acompanha: uma por uma, ou todas de uma vez
+          importando o banco de dados do Notion. Só você vê as suas atléticas.
+        </p>
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12 }}>
+          <Link className="btn" to="/importar">Importar do Notion</Link>
+          <Link className="chip" to="/nova" style={{ display: 'inline-flex', alignItems: 'center', textDecoration: 'none' }}>+ Cadastrar uma atlética</Link>
+        </div>
+        <p className="legenda">Enquanto isso, Mensagens prontas, Manual de monitoramento e Links importantes já estão liberados no menu.</p>
+      </section>
+    </>
+  )
+
   return (
     <>
       <header className="topo">
@@ -119,6 +144,8 @@ export default function Painel({ usuario }) {
           <label htmlFor="busca" className="sr-only">Buscar atlética</label>
           <input id="busca" type="search" placeholder="Buscar atlética…" value={busca} onChange={(e) => setBusca(e.target.value)}
             style={{ minHeight: 44, width: 240, border: '1px solid var(--borda-campo)', borderRadius: 12, padding: '0 14px' }} />
+          <Link className="chip" to="/nova" style={{ display: 'inline-flex', alignItems: 'center', textDecoration: 'none' }}>+ Nova atlética</Link>
+          <Link className="chip" to="/importar" style={{ display: 'inline-flex', alignItems: 'center', textDecoration: 'none' }}>Importar do Notion</Link>
           <Link className="btn" to="/reunioes"><Icone nome="mais" tamanho={18} />Agendar reunião</Link>
         </div>
       </header>

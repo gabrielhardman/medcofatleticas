@@ -11,6 +11,8 @@ import Realizadas from './pages/Realizadas'
 import Mensagens from './pages/Mensagens'
 import Manual from './pages/Manual'
 import Links from './pages/Links'
+import Importar from './pages/Importar'
+import NovaAtletica from './pages/NovaAtletica'
 import './theme.css'
 import { aplicarTema, temaSalvo } from './lib/tema'
 
@@ -36,9 +38,11 @@ function App() {
         <Route path="sugeridas" element={<Reunioes modo="sugeridas" />} />
         <Route path="atletica/:id" element={<Atletica />} />
         <Route path="realizadas" element={<Realizadas />} />
-        <Route path="mensagens" element={<Mensagens />} />
+        <Route path="mensagens" element={<Mensagens usuario={sessao.user} />} />
         <Route path="manual" element={<Manual />} />
         <Route path="links" element={<Links />} />
+        <Route path="importar" element={<Importar />} />
+        <Route path="nova" element={<NovaAtletica />} />
         <Route path="*" element={<Navigate to="/" />} />
       </Route>
     </Routes>

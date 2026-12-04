@@ -21,7 +21,7 @@ function Previa({ texto }) {
 
 const vazio = { categoria: '', titulo: '', texto: '' }
 
-export default function Mensagens() {
+export default function Mensagens({ usuario }) {
   const [msgs, setMsgs] = useState([])
   const [erro, setErro] = useState('')
   const [busca, setBusca] = useState('')
@@ -144,8 +144,12 @@ export default function Mensagens() {
                 <Previa texto={comNome(m.texto)} />
                 <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 'auto' }}>
                   <button className="btn" style={{ minHeight: 40 }} onClick={() => copiar(m)}>{copiado === m.id ? 'Copiado ✓' : 'Copiar'}</button>
-                  <button className="chip" onClick={() => setForm({ id: m.id, categoria: m.categoria, titulo: m.titulo, texto: m.texto })}>Editar</button>
-                  <button className="chip" style={{ color: 'var(--vermelho-escuro)' }} onClick={() => excluir(m)}>Excluir</button>
+                  {m.dono === usuario?.id && (
+                    <>
+                      <button className="chip" onClick={() => setForm({ id: m.id, categoria: m.categoria, titulo: m.titulo, texto: m.texto })}>Editar</button>
+                      <button className="chip" style={{ color: 'var(--vermelho-escuro)' }} onClick={() => excluir(m)}>Excluir</button>
+                    </>
+                  )}
                 </div>
               </article>
             ))}
