@@ -1,8 +1,8 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import { useDados } from '../lib/useDados'
-import { STATUS, STORIES_COR, TIPOS, arrobaInsta, fmtData, mesesParceria, tempoDesdeInicio, tempoParaFim, fmtDataHora, sugestoes } from '../lib/regras'
+import { STATUS, STORIES_COR, TIPOS, reelsDevidos, arrobaInsta, fmtData, mesesParceria, tempoDesdeInicio, tempoParaFim, fmtDataHora, sugestoes } from '../lib/regras'
 import { Icone, Pill } from '../components/ui'
 
 const FILTROS = [
@@ -17,6 +17,30 @@ function TempoCelula({ t, alerta }) {
   const perto = alerta && !t.encerrado && t.meses !== undefined && t.meses < 3
   const cor = t.encerrado || t.futuro ? 'var(--texto-suave)' : perto ? 'var(--vermelho-escuro)' : 'var(--grafite)'
   return <strong style={{ fontSize: 15, color: cor, whiteSpace: 'nowrap' }}>{t.texto}</strong>
+}
+
+// Reels: X (postados, editável) / Y (devidos até hoje, calculado). Vermelho se X < Y.
+function ReelsCelula({ a, onSalvar }) {
+  const devidos = reelsDevidos(a)
+  const [valor, setValor] = useState(a.reels_postados ?? 0)
+  useEffect(() => { setValor(a.reels_postados ?? 0) }, [a.reels_postados])
+  const atrasado = devidos !== null && Number(valor) < devidos
+  function salvar() {
+    const n = Math.max(0, parseInt(valor, 10) || 0)
+    if (n !== (a.reels_postados ?? 0)) onSalvar(n)
+    setValor(n)
+  }
+  return (
+    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, whiteSpace: 'nowrap' }}>
+      <label className="sr-only" htmlFor={'reels' + a.id}>Reels postados por {a.nome}</label>
+      <input id={'reels' + a.id} type="number" min="0" value={valor}
+        onChange={(e) => setValor(e.target.value)} onBlur={salvar}
+        onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur() }}
+        style={{ width: 56, minHeight: 36, borderRadius: 8, border: '1px solid #CFD0D4', padding: '0 6px', fontWeight: 700,
+          color: atrasado ? 'var(--vermelho-escuro)' : 'var(--grafite)' }} />
+      <span style={{ fontWeight: 700 }}>/ {devidos ?? '—'}</span>
+    </span>
+  )
 }
 
 export default function Painel({ usuario }) {
@@ -37,6 +61,11 @@ export default function Painel({ usuario }) {
   if (filtro === 'stories') linhas = storiesBaixo
   if (filtro === 'reels') linhas = reelsPend
   if (busca) linhas = linhas.filter((a) => a.nome.toLowerCase().includes(busca.toLowerCase()))
+
+  async function mudarReels(id, valor) {
+    await supabase.from('atleticas').update({ reels_postados: valor, atualizado_em: new Date() }).eq('id', id)
+    recarregar()
+  }
 
   async function mudarStatus(id, valor) {
     await supabase.from('atleticas').update({ status: valor || null, atualizado_em: new Date() }).eq('id', id)
@@ -93,7 +122,7 @@ export default function Painel({ usuario }) {
             <div className="aviso" key={'r' + a.id}>
               <span className="ponto" />
               <div><strong>{a.nome} · {a.pendencia_reels}</strong>
-                <span className="legenda">Reels {a.reels_postados ?? '?'}/{a.reels_previstos ?? '?'}</span></div>
+                <span className="legenda">Reels {a.reels_postados ?? 0}/{reelsDevidos(a) ?? '?'}</span></div>
             </div>
           ))}
           {sug.filter((s) => !s.atrasada).slice(0, 3).map((s) => (
@@ -145,7 +174,7 @@ export default function Painel({ usuario }) {
                   <td>{a.cidade ? `${a.cidade}/${a.estado}` : '—'}</td>
                   <td>{a.tipo || '—'}</td>
                   <td>
-                    {a.reels_previstos ? `${a.reels_postados}/${a.reels_previstos}` : '—'}
+                    <ReelsCelula a={a} onSalvar={(v) => mudarReels(a.id, v)} />
                     {a.reels_por_ano && <div style={{ marginTop: 4 }}><Pill cor="amarelo">Regra própria: {a.reels_por_ano}/ano</Pill></div>}
                   </td>
                   <td>

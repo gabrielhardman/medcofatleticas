@@ -130,3 +130,16 @@ export const STATUS = {
   'Reunião marcada': { background: 'var(--vermelho-claro)', color: 'var(--vermelho-escuro)', borderColor: '#E9A6AA' },
   'Agendar reunião': { background: 'var(--amarelo-fundo)', color: 'var(--amarelo-texto)', borderColor: '#EBC777' },
 }
+
+// Reels que a atlética já devia ter postado: meses completos desde o início (sempre para baixo).
+// Padrão: 1 reels por mês. Com regra própria (ex.: 4 ou 8 por ano), proporcional, também para baixo.
+// Depois do fim do contrato, para de contar.
+export function reelsDevidos(a) {
+  if (!a.inicio_contrato) return null
+  const hoje = hojeSemHora()
+  const ini = dataLocal(a.inicio_contrato)
+  if (ini > hoje) return 0
+  const ate = a.fim_contrato && dataLocal(a.fim_contrato) < hoje ? dataLocal(a.fim_contrato) : hoje
+  const { meses } = mesesDias(ini, ate)
+  return a.reels_por_ano ? Math.floor((meses * a.reels_por_ano) / 12) : meses
+}

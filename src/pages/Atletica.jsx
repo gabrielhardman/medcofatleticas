@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
-import { STATUS, STORIES_COR, TIPOS, fmtData, fmtDataHora } from '../lib/regras'
+import { STATUS, STORIES_COR, TIPOS, reelsDevidos, fmtData, fmtDataHora } from '../lib/regras'
 import { Pill } from '../components/ui'
 
 // Campos editáveis da ficha, na ordem em que aparecem no formulário.
@@ -20,7 +20,6 @@ const CAMPOS = [
   { k: 'fim_contrato', r: 'Fim do contrato', tipo: 'date' },
   { k: 'contrato_url', r: 'Link do contrato' },
   { k: 'reels_postados', r: 'Reels postados', tipo: 'number' },
-  { k: 'reels_previstos', r: 'Reels previstos', tipo: 'number' },
   { k: 'reels_por_ano', r: 'Regra própria de reels (por ano)', tipo: 'number' },
   { k: 'reels_obs', r: 'Obs. sobre reels' },
   { k: 'stories', r: 'Stories', op: ['', '100%', '>50%', '<50%'] },
@@ -100,7 +99,8 @@ export default function Atletica() {
   if (!a) return <p className="legenda">Carregando…</p>
 
   const diasFim = a.fim_contrato ? Math.ceil((new Date(a.fim_contrato + 'T12:00:00') - new Date()) / DIA) : null
-  const pctReels = a.reels_previstos ? Math.min(100, Math.round((a.reels_postados / a.reels_previstos) * 100)) : null
+  const devidos = reelsDevidos(a)
+  const pctReels = devidos ? Math.min(100, Math.round(((a.reels_postados ?? 0) / devidos) * 100)) : null
   const tel = a.telefone?.replace(/\D/g, '')
 
   return (
@@ -169,7 +169,7 @@ export default function Atletica() {
               <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between' }}>
                   <span style={{ fontWeight: 600 }}>Reels</span>
-                  <span>{a.reels_previstos ? `${a.reels_postados}/${a.reels_previstos}` : '—'}{a.reels_obs ? ` · ${a.reels_obs}` : ''}</span>
+                  <span>{devidos !== null ? `${a.reels_postados ?? 0}/${devidos}` : '—'}{a.reels_obs ? ` · ${a.reels_obs}` : ''}</span>
                 </div>
                 {pctReels !== null && (
                   <div style={{ height: 10, borderRadius: 999, background: 'var(--fundo)' }} role="img" aria-label={`${pctReels}% dos reels`}>
