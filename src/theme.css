@@ -116,7 +116,7 @@ td select { min-height: 36px; border: 1px solid var(--borda-campo); border-radiu
 .item { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; padding: 12px 0; border-top: 1px solid var(--linha); }
 .data { flex: none; width: 120px; padding: 8px 0; border-radius: 10px; text-align: center; font-size: 13px; font-weight: 700; background: var(--fundo); }
 .data.marcada { background: var(--inverso-fundo); color: var(--inverso-texto); }
-.data.atrasada { background: var(--vermelho); color: #fff; }
+.data.passou { background: var(--vermelho); color: #fff; }
 
 /* ---------- login ---------- */
 .login { min-height: 100vh; display: flex; flex-wrap: wrap; }

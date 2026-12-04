@@ -8,7 +8,7 @@ import EditarReuniao from '../components/EditarReuniao'
 
 const ABAS = ['todas', '6_meses', '3_meses', 'a_pedido', 'troca_gestao']
 
-// modo 'futuras': só reuniões já marcadas. modo 'sugeridas': sugestões do app e atrasadas.
+// modo 'futuras': só reuniões já marcadas. modo 'sugeridas': sugestões do app (inclusive as com data prevista já passada).
 export default function Reunioes({ modo = 'futuras' }) {
   const { atleticas, reunioes, carregando, erro, recarregar } = useDados()
   const [aba, setAba] = useState('todas')
@@ -40,7 +40,7 @@ export default function Reunioes({ modo = 'futuras' }) {
     const inicioHoje = new Date(); inicioHoje.setHours(0, 0, 0, 0)
     for (const x of filtrada) {
       let g = fmtMes(x.quando)
-      if (x.atrasada) g = 'Atrasadas'
+      if (x.atrasada) g = 'Data prevista já passou'
       else if (modo === 'futuras' && !x.data) g = 'Sem data'
       else if (modo === 'futuras' && x.quando < inicioHoje) g = 'Já passaram – marcar como realizada?'
       ;(grupos[g] ??= []).push(x)
@@ -109,11 +109,11 @@ export default function Reunioes({ modo = 'futuras' }) {
           {meses.length === 0 && <div className="cartao"><p className="legenda">{modo === 'futuras' ? 'Nenhuma reunião marcada.' : 'Nenhuma reunião para agendar agora.'}</p></div>}
           {meses.map(([mes, itens]) => (
             <div className="cartao" key={mes} style={{ gap: 4 }}>
-              <h2 style={{ marginBottom: 8, color: mes === 'Atrasadas' || mes.startsWith('Já passaram') ? 'var(--vermelho-escuro)' : undefined }}>{mes}</h2>
+              <h2 style={{ marginBottom: 8, color: mes === 'Data prevista já passou' || mes.startsWith('Já passaram') ? 'var(--vermelho-escuro)' : undefined }}>{mes}</h2>
               {itens.map((x) => (
                 <div className="item" key={(x.id ?? 's') + '-' + x.atletica_id + x.tipo}>
-                  <div className={'data' + (x.sugestao ? (x.atrasada ? ' atrasada' : '') : ' marcada')}>
-                    {x.sugestao ? (x.atrasada ? 'Atrasada' : 'Sugerida') : x.data ? fmtDataHora(x.data) : 'Sem data'}
+                  <div className={'data' + (x.sugestao ? (x.atrasada ? ' passou' : '') : ' marcada')}>
+                    {x.sugestao ? (x.atrasada ? 'Data passou' : 'Sugerida') : x.data ? fmtDataHora(x.data) : 'Sem data'}
                   </div>
                   <div style={{ flex: '1 1 220px' }}>
                     <strong><Link to={`/atletica/${x.atletica_id}`}>{x.atletica?.nome}</Link></strong>
@@ -180,7 +180,7 @@ export default function Reunioes({ modo = 'futuras' }) {
           <section className="cartao" style={{ background: 'var(--inverso-fundo)', color: 'var(--inverso-texto)' }}>
             <h2 style={{ fontSize: 18 }}>Regras automáticas</h2>
             <p style={{ margin: 0, fontSize: 14, lineHeight: 1.5 }}>6 meses e 3 meses antes do fim do contrato: reunião de balanço da parceria.</p>
-            <p style={{ margin: 0, fontSize: 14, lineHeight: 1.5 }}>Sugestões aparecem até 100 dias antes e ficam como atrasadas por 60 dias.</p>
+            <p style={{ margin: 0, fontSize: 14, lineHeight: 1.5 }}>Sugestões aparecem até 100 dias antes da data prevista e continuam na lista até 60 dias depois dela.</p>
           </section>
         </aside>
       </div>

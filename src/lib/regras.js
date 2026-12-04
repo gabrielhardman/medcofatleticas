@@ -19,7 +19,7 @@ export const CORES_PILL = {
 
 export const STORIES_COR = { '100%': 'verde', '>50%': 'amarelo', '<50%': 'vermelho' }
 
-// Quantos dias antes de hoje uma sugestão ainda aparece como "atrasada".
+// Por quantos dias depois da data prevista a sugestão continua aparecendo.
 const JANELA_ATRASO_DIAS = 60
 // Quantos dias à frente o app já mostra sugestões.
 const JANELA_FUTURO_DIAS = 100

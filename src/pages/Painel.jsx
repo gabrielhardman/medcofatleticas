@@ -75,7 +75,11 @@ export default function Painel({ usuario }) {
 
   const hoje = new Date()
   const sug = useMemo(() => sugestoes(atleticas, reunioes), [atleticas, reunioes])
-  const atrasadas = sug.filter((s) => s.atrasada)
+  // Bimestre atual: jan–fev, mar–abr, …, nov–dez. Só contam sugestões previstas para esses 2 meses.
+  const mesIni = Math.floor(hoje.getMonth() / 2) * 2
+  const noBimestre = sug.filter((s) => s.alvo.getFullYear() === hoje.getFullYear() && Math.floor(s.alvo.getMonth() / 2) * 2 === mesIni)
+  const nomeMes = (m) => new Date(2000, m, 1).toLocaleDateString('pt-BR', { month: 'long' })
+  const rotuloBimestre = `${nomeMes(mesIni)} e ${nomeMes(mesIni + 1)}`
   const proximas = reunioes.filter((r) => r.status === 'agendada' && r.data && new Date(r.data) >= hoje).slice(0, 4)
   const porId = Object.fromEntries(atleticas.map((a) => [a.id, a]))
 
@@ -128,8 +132,9 @@ export default function Painel({ usuario }) {
           <span className="legenda">{atleticas.filter((a) => a.stories === '100%').length} em 100%</span></div>
         <div className="kpi"><span className="legenda">Reels com pendência</span><strong className="alerta">{reelsPend.length}</strong>
           <span className="legenda">faltando 3 ou mais reels</span></div>
-        <div className="kpi"><span className="legenda">Reuniões a agendar</span><strong>{sug.length}</strong>
-          <span className="legenda">{atrasadas.length} atrasada(s)</span></div>
+        <Link to="/sugeridas" className="kpi" style={{ textDecoration: 'none', color: 'inherit' }}>
+          <span className="legenda">Reuniões a agendar</span><strong>{noBimestre.length}</strong>
+          <span className="legenda">previstas para {rotuloBimestre}</span></Link>
       </section>
 
       <div className="linha">
