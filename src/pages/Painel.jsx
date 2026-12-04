@@ -116,7 +116,7 @@ export default function Painel({ usuario }) {
               <span className="ponto" />
               <div><strong><Link to={`/atletica/${s.atletica.id}`}>{s.atletica.nome}</Link> · reunião de {TIPOS[s.tipo].rotulo} atrasada</strong>
                 <span className="legenda">Era para {fmtData(s.alvo)} · contrato até {fmtData(s.atletica.fim_contrato)}</span></div>
-              <Link to="/reunioes">Agendar</Link>
+              <Link to="/sugeridas">Agendar</Link>
             </div>
           ))}
           {reelsPend.map((a) => (
@@ -131,7 +131,7 @@ export default function Painel({ usuario }) {
               <span className="ponto" />
               <div><strong>{s.atletica.nome} · {TIPOS[s.tipo].rotulo}</strong>
                 <span className="legenda">Sugerida para {fmtData(s.alvo)}</span></div>
-              <Link to="/reunioes">Ver</Link>
+              <Link to="/sugeridas">Ver</Link>
             </div>
           ))}
           {!atrasadas.length && !reelsPend.length && !sug.length && <p className="legenda">Tudo em dia.</p>}

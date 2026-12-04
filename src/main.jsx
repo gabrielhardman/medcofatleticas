@@ -26,7 +26,8 @@ function App() {
     <Routes>
       <Route element={<Layout />}>
         <Route index element={<Painel usuario={sessao.user} />} />
-        <Route path="reunioes" element={<Reunioes />} />
+        <Route path="reunioes" element={<Reunioes modo="futuras" />} />
+        <Route path="sugeridas" element={<Reunioes modo="sugeridas" />} />
         <Route path="atletica/:id" element={<Atletica />} />
         <Route path="realizadas" element={<Realizadas />} />
         <Route path="*" element={<Navigate to="/" />} />

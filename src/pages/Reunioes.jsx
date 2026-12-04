@@ -7,7 +7,8 @@ import { Pill } from '../components/ui'
 
 const ABAS = ['todas', '6_meses', '3_meses', 'a_pedido', 'troca_gestao']
 
-export default function Reunioes() {
+// modo 'futuras': só reuniões já marcadas. modo 'sugeridas': sugestões do app e atrasadas.
+export default function Reunioes({ modo = 'futuras' }) {
   const { atleticas, reunioes, carregando, erro, recarregar } = useDados()
   const [aba, setAba] = useState('todas')
   const [form, setForm] = useState({ atletica_id: '', tipo: '6_meses', data: '', hora: '19:00', pauta: '' })
@@ -24,19 +25,19 @@ export default function Reunioes() {
   const porId = Object.fromEntries(atleticas.map((a) => [a.id, a]))
   const hoje = new Date()
 
-  // Junta reuniões marcadas (futuras) com as sugeridas pelo app e agrupa por mês.
   const meses = useMemo(() => {
-    const marcadas = reunioes
-      .filter((r) => r.status === 'agendada' && r.data && new Date(r.data) >= new Date(Date.now() - 86400000))
-      .map((r) => ({ ...r, quando: new Date(r.data), atletica: porId[r.atletica_id] }))
-    const sugeridas = sugestoes(atleticas, reunioes).map((s) => ({ ...s, quando: s.atrasada ? hoje : s.alvo }))
-    const todas = [...marcadas, ...sugeridas]
+    const lista = modo === 'futuras'
+      ? reunioes
+          .filter((r) => r.status === 'agendada' && r.data && new Date(r.data) >= new Date(Date.now() - 86400000))
+          .map((r) => ({ ...r, quando: new Date(r.data), atletica: porId[r.atletica_id] }))
+      : sugestoes(atleticas, reunioes).map((s) => ({ ...s, quando: s.alvo }))
+    const filtrada = lista
       .filter((x) => aba === 'todas' || x.tipo === aba)
       .sort((a, b) => a.quando - b.quando)
     const grupos = {}
-    for (const x of todas) (grupos[fmtMes(x.quando)] ??= []).push(x)
+    for (const x of filtrada) (grupos[x.atrasada ? 'Atrasadas' : fmtMes(x.quando)] ??= []).push(x)
     return Object.entries(grupos)
-  }, [atleticas, reunioes, aba])
+  }, [atleticas, reunioes, aba, modo])
 
   function preencher(x) {
     setForm((f) => ({ ...f, atletica_id: String(x.atletica_id), tipo: x.tipo }))
@@ -66,8 +67,10 @@ export default function Reunioes() {
     <>
       <header className="topo">
         <div>
-          <h1>Reuniões futuras</h1>
-          <p className="legenda">O app sugere as reuniões de 6 e 3 meses pelas datas de contrato; você só confirma o horário.</p>
+          <h1>{modo === 'futuras' ? 'Reuniões futuras' : 'Reuniões sugeridas / atrasadas'}</h1>
+          <p className="legenda">{modo === 'futuras'
+            ? 'Reuniões já marcadas, por ordem de data.'
+            : 'O app sugere as reuniões de 6 e 3 meses pelas datas de contrato. Clique em Agendar e confirme o horário.'}</p>
         </div>
         <div role="group" aria-label="Tipo de reunião" style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
           {ABAS.map((t) => (
@@ -82,10 +85,10 @@ export default function Reunioes() {
 
       <div className="linha" style={{ alignItems: 'flex-start' }}>
         <section style={{ flex: '999 1 560px', display: 'flex', flexDirection: 'column', gap: 20 }}>
-          {meses.length === 0 && <div className="cartao"><p className="legenda">Nada por aqui.</p></div>}
+          {meses.length === 0 && <div className="cartao"><p className="legenda">{modo === 'futuras' ? 'Nenhuma reunião marcada.' : 'Nenhuma reunião para agendar agora.'}</p></div>}
           {meses.map(([mes, itens]) => (
             <div className="cartao" key={mes} style={{ gap: 4 }}>
-              <h2 style={{ marginBottom: 8 }}>{mes}</h2>
+              <h2 style={{ marginBottom: 8, color: mes === 'Atrasadas' ? 'var(--vermelho-escuro)' : undefined }}>{mes}</h2>
               {itens.map((x) => (
                 <div className="item" key={(x.id ?? 's') + '-' + x.atletica_id + x.tipo}>
                   <div className={'data' + (x.sugestao ? (x.atrasada ? ' atrasada' : '') : ' marcada')}>
