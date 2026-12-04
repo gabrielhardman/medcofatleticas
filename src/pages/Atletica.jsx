@@ -138,7 +138,7 @@ export default function Atletica() {
 
       {msg && <p className="legenda" role="status">{msg}</p>}
 
-      {!editando && <BlocoNotas atletica={a} onSalvo={(v) => setA({ ...a, observacoes: v })} />}
+      {!editando && <BlocoNotas atletica={a} onSalvo={(v) => setA({ ...a, pendencias: v })} />}
 
       {editando ? (
         <form className="cartao" onSubmit={salvar}>

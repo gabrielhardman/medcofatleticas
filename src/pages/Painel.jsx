@@ -210,8 +210,8 @@ export default function Painel({ usuario }) {
                       <div>
                         <span style={{ position: 'relative', display: 'inline-block', paddingRight: 10 }}>
                           <Link to={`/atletica/${a.id}`} style={{ fontWeight: 700 }}>{a.nome}</Link>
-                          {a.observacoes && a.observacoes.trim() && (
-                            <span title={'Pendência: ' + a.observacoes} aria-label="Tem pendência anotada"
+                          {a.pendencias && a.pendencias.trim() && (
+                            <span title={'Pendência: ' + a.pendencias} aria-label="Tem pendência anotada"
                               style={{ position: 'absolute', top: -2, right: 0, width: 9, height: 9, borderRadius: '50%', background: '#E0A100', boxShadow: '0 0 0 2px var(--cartao)' }} />
                           )}
                         </span>

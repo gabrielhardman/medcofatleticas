@@ -1,19 +1,19 @@
 import { useEffect, useState } from 'react'
 import { supabase } from '../lib/supabase'
 
-// Observações da atlética = bloco de pendências (gera a bolinha amarela no painel). Salva sozinho ao sair da caixa (ou no botão).
+// Pendências da atlética (geram a bolinha amarela no painel). Salva sozinho ao sair da caixa. Salva sozinho ao sair da caixa (ou no botão).
 export default function BlocoNotas({ atletica, onSalvo }) {
-  const [texto, setTexto] = useState(atletica.observacoes ?? '')
+  const [texto, setTexto] = useState(atletica.pendencias ?? '')
   const [estado, setEstado] = useState('') // '', 'salvando', 'salvo', 'erro'
-  useEffect(() => { setTexto(atletica.observacoes ?? '') }, [atletica.id, atletica.observacoes])
+  useEffect(() => { setTexto(atletica.pendencias ?? '') }, [atletica.id, atletica.pendencias])
 
-  const mudou = (texto ?? '') !== (atletica.observacoes ?? '')
+  const mudou = (texto ?? '') !== (atletica.pendencias ?? '')
 
   async function salvar() {
     if (!mudou) return
     setEstado('salvando')
     const valor = texto.trim() ? texto : null
-    const { error } = await supabase.from('atleticas').update({ observacoes: valor, atualizado_em: new Date() }).eq('id', atletica.id)
+    const { error } = await supabase.from('atleticas').update({ pendencias: valor, atualizado_em: new Date() }).eq('id', atletica.id)
     setEstado(error ? 'erro' : 'salvo')
     if (!error) { onSalvo?.(valor); setTimeout(() => setEstado(''), 1500) }
   }
@@ -21,18 +21,18 @@ export default function BlocoNotas({ atletica, onSalvo }) {
   async function limpar() {
     if (!window.confirm('Apagar todas as pendências desta atlética?')) return
     setTexto('')
-    await supabase.from('atleticas').update({ observacoes: null, atualizado_em: new Date() }).eq('id', atletica.id)
+    await supabase.from('atleticas').update({ pendencias: null, atualizado_em: new Date() }).eq('id', atletica.id)
     onSalvo?.(null)
   }
 
-  const temPendencia = !!(atletica.observacoes && atletica.observacoes.trim())
+  const temPendencia = !!(atletica.pendencias && atletica.pendencias.trim())
 
   return (
     <section className="cartao" style={{ background: 'var(--aviso-amarelo)' }}>
       <div className="topo">
         <h2 style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
           <span aria-hidden="true" style={{ width: 12, height: 12, borderRadius: '50%', background: temPendencia ? '#E0A100' : 'var(--borda-campo)' }} />
-          Observações · pendências
+          Pendências
         </h2>
         <span className="legenda" style={{ fontSize: 13 }}>
           {estado === 'salvando' ? 'Salvando…' : estado === 'salvo' ? 'Salvo ✓' : estado === 'erro' ? 'Erro ao salvar' : temPendencia ? 'Esta atlética aparece com bolinha amarela no painel' : 'Sem pendências'}

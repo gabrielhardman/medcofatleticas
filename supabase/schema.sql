@@ -24,7 +24,7 @@ create table if not exists public.atleticas (
   integrantes      text,                 -- um por linha: Nome - Cargo
   entregaveis      text,
   contrato_url     text,
-  observacoes      text,
+  pendencias      text,
   atualizado_em    timestamptz default now()
 );
 
@@ -69,6 +69,6 @@ grant select, insert, update, delete on public.mensagens to authenticated;
 
 -- Campos adicionados depois
 alter table public.atleticas add column if not exists grupo_whatsapp text;
--- observacoes = bloco de pendências (bolinha amarela no painel)
+-- pendencias = bloco de pendências (bolinha amarela no painel)
 
 -- Multiusuário: cada atlética/reunião tem um dono (auth.uid()). Ver migração "multiusuario_dono" no Supabase.

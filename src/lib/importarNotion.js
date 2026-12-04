@@ -90,7 +90,7 @@ export function linhaParaAtletica(r, i) {
     stories: ['100%', '>50%', '<50%'].includes(stories) ? stories : null,
     entregaveis: pega(r, 'entregáveis', 'entregaveis') || null,
     contrato_url: pega(r, 'contrato') || null,
-    observacoes: null, // começa em branco: é o campo de pendências
+    pendencias: null, // começa em branco: é o campo de pendências
     integrantes: pega(r, 'integrantes atlética', 'integrantes atletica', 'integrantes')
       .split('\n').map((l) => l.replace(/^\s*[•\-]\s*/, '').trim()).filter(Boolean).join('\n') || null,
   }
