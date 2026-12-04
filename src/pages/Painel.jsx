@@ -126,8 +126,7 @@ export default function Painel({ usuario }) {
       {erro && <p className="erro">Erro ao carregar dados: {erro}</p>}
 
       <section className="kpis" aria-label="Resumo">
-        <div className="kpi"><span className="legenda">Atléticas parceiras</span><strong>{atleticas.length}</strong>
-          <span className="legenda">{atleticas.filter((a) => a.tipo === 'Premium').length} Premium · {atleticas.filter((a) => a.tipo === 'Elite').length} Elite</span></div>
+        <div className="kpi"><span className="legenda">Atléticas parceiras</span><strong>{atleticas.length}</strong></div>
         <div className="kpi"><span className="legenda">Stories abaixo de 50%</span><strong className="alerta">{storiesBaixo.length}</strong>
           <span className="legenda">{atleticas.filter((a) => a.stories === '100%').length} em 100%</span></div>
         <div className="kpi"><span className="legenda">Reels com pendência</span><strong className="alerta">{reelsPend.length}</strong>
@@ -174,7 +173,7 @@ export default function Painel({ usuario }) {
         </div>
         <div className="tabela-box">
           <table>
-            <thead><tr><th>Atlética</th><th>Grupo</th><th>Cidade</th><th>Plano</th><th>Reels</th><th>Stories</th><th>Tempo desde o início</th><th>Tempo para o fim</th><th>Contrato</th><th>Status</th></tr></thead>
+            <thead><tr><th>Atlética</th><th>Grupo</th><th>Cidade</th><th>Reels</th><th>Stories</th><th>Tempo desde o início</th><th>Tempo para o fim</th><th>Contrato</th><th>Status</th></tr></thead>
             <tbody>
               {linhas.map((a) => (
                 <tr key={a.id}>
@@ -191,7 +190,6 @@ export default function Painel({ usuario }) {
                   </td>
                   <td style={{ textAlign: 'center' }}><BotaoWhats url={a.grupo_whatsapp} nome={a.nome} /></td>
                   <td>{a.cidade ? `${a.cidade}/${a.estado}` : '—'}</td>
-                  <td>{a.tipo || '—'}</td>
                   <td>
                     <ReelsCelula a={a} onSalvar={(v) => mudarReels(a.id, v)} />
                     {a.reels_por_ano && <div style={{ marginTop: 4 }}><Pill cor="amarelo">Regra própria: {a.reels_por_ano}/ano</Pill></div>}
