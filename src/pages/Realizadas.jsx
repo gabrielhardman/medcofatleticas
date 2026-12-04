@@ -16,8 +16,17 @@ export default function Realizadas() {
 
   const porId = Object.fromEntries(atleticas.map((a) => [a.id, a]))
 
-  const realizadas = reunioes
-    .filter((r) => r.status === 'realizada')
+  const todasRealizadas = reunioes.filter((r) => r.status === 'realizada')
+  const porTipo = ABAS.slice(1)
+    .map((t) => ({ t, n: todasRealizadas.filter((r) => r.tipo === t).length }))
+    .filter((x) => x.n > 0)
+  const agora = new Date()
+  const noMes = todasRealizadas.filter((r) => {
+    const d = r.data && new Date(r.data)
+    return d && d.getMonth() === agora.getMonth() && d.getFullYear() === agora.getFullYear()
+  }).length
+
+  const realizadas = todasRealizadas
     .filter((r) => aba === 'todas' || r.tipo === aba)
     .filter((r) => !busca || porId[r.atletica_id]?.nome.toLowerCase().includes(busca.toLowerCase()))
     .sort((a, b) => new Date(b.data ?? 0) - new Date(a.data ?? 0))
@@ -41,7 +50,7 @@ export default function Realizadas() {
       <header className="topo">
         <div>
           <h1>Reuniões realizadas</h1>
-          <p className="legenda">{realizadas.length} reunião(ões) · da mais recente para a mais antiga</p>
+          <p className="legenda">Mostrando {realizadas.length} · da mais recente para a mais antiga</p>
         </div>
         <div>
           <label htmlFor="busca-r" className="sr-only">Buscar atlética</label>
@@ -49,6 +58,20 @@ export default function Realizadas() {
             style={{ minHeight: 44, width: 240, border: '1px solid #CFD0D4', borderRadius: 12, padding: '0 14px' }} />
         </div>
       </header>
+
+      <section className="kpis" aria-label="Resumo das reuniões">
+        <div className="kpi">
+          <span className="legenda">Total de reuniões realizadas</span>
+          <strong>{todasRealizadas.length}</strong>
+          <span className="legenda">{noMes} neste mês</span>
+        </div>
+        {porTipo.map(({ t, n }) => (
+          <div className="kpi" key={t}>
+            <span className="legenda">{TIPOS[t].rotulo}</span>
+            <strong>{n}</strong>
+          </div>
+        ))}
+      </section>
 
       <div role="group" aria-label="Tipo de reunião" style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
         {ABAS.map((t) => (
