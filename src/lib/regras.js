@@ -49,8 +49,11 @@ export function sugestoes(atleticas, reunioes, hoje = new Date()) {
   return lista.sort((x, y) => x.alvo - y.alvo)
 }
 
+// Datas sem hora ("2027-05-12") são lidas ao meio-dia para não voltarem um dia no fuso do Brasil.
+const paraData = (d) => (typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d) ? new Date(d + 'T12:00:00') : new Date(d))
+
 export const fmtData = (d) =>
-  d ? new Date(d).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric' }) : '—'
+  d ? paraData(d).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric' }) : '—'
 
 export const fmtDataHora = (d) =>
   new Date(d).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })

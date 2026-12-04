@@ -1,4 +1,5 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
+import { Link, useSearchParams } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import { useDados } from '../lib/useDados'
 import { TIPOS, fmtData, fmtDataHora, fmtMes, sugestoes } from '../lib/regras'
@@ -12,6 +13,13 @@ export default function Reunioes() {
   const [form, setForm] = useState({ atletica_id: '', tipo: '6_meses', data: '', hora: '19:00', pauta: '' })
   const [salvando, setSalvando] = useState(false)
   const [msg, setMsg] = useState('')
+  const [params] = useSearchParams()
+
+  // Vindo da ficha de uma atlética (?atletica=ID), já deixa ela escolhida no formulário.
+  useEffect(() => {
+    const id = params.get('atletica')
+    if (id) { setForm((f) => ({ ...f, atletica_id: id, tipo: 'a_pedido' })); setTimeout(() => document.getElementById('nova')?.scrollIntoView(), 50) }
+  }, [params])
 
   const porId = Object.fromEntries(atleticas.map((a) => [a.id, a]))
   const hoje = new Date()
@@ -84,7 +92,7 @@ export default function Reunioes() {
                     {x.sugestao ? (x.atrasada ? 'Atrasada' : 'Sugerida') : fmtDataHora(x.data)}
                   </div>
                   <div style={{ flex: '1 1 220px' }}>
-                    <strong>{x.atletica?.nome}</strong>
+                    <strong><Link to={`/atletica/${x.atletica_id}`}>{x.atletica?.nome}</Link></strong>
                     <p className="legenda">
                       {x.sugestao ? `Previsão ${fmtData(x.alvo)} · ` : ''}contrato até {fmtData(x.atletica?.fim_contrato)}
                     </p>

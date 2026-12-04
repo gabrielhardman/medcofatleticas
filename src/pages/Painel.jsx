@@ -71,7 +71,7 @@ export default function Painel({ usuario }) {
           {atrasadas.map((s) => (
             <div className="aviso" key={s.atletica_id + s.tipo}>
               <span className="ponto" />
-              <div><strong>{s.atletica.nome} · reunião de {TIPOS[s.tipo].rotulo} atrasada</strong>
+              <div><strong><Link to={`/atletica/${s.atletica.id}`}>{s.atletica.nome}</Link> · reunião de {TIPOS[s.tipo].rotulo} atrasada</strong>
                 <span className="legenda">Era para {fmtData(s.alvo)} · contrato até {fmtData(s.atletica.fim_contrato)}</span></div>
               <Link to="/reunioes">Agendar</Link>
             </div>
@@ -100,7 +100,7 @@ export default function Painel({ usuario }) {
           {proximas.map((r) => (
             <div className="item" key={r.id}>
               <div className="data marcada">{fmtDataHora(r.data)}</div>
-              <div style={{ flex: 1 }}><strong>{porId[r.atletica_id]?.nome}</strong>
+              <div style={{ flex: 1 }}><strong><Link to={`/atletica/${r.atletica_id}`}>{porId[r.atletica_id]?.nome}</Link></strong>
                 <p className="legenda">{TIPOS[r.tipo].rotulo}</p></div>
             </div>
           ))}
@@ -123,7 +123,7 @@ export default function Painel({ usuario }) {
             <tbody>
               {linhas.map((a) => (
                 <tr key={a.id}>
-                  <td><strong>{a.nome}</strong></td>
+                  <td><Link to={`/atletica/${a.id}`} style={{ fontWeight: 700 }}>{a.nome}</Link></td>
                   <td>{a.cidade ? `${a.cidade}/${a.estado}` : '—'}</td>
                   <td>{a.tipo || '—'}</td>
                   <td>{a.reels_previstos ? `${a.reels_postados}/${a.reels_previstos}` : '—'}</td>
