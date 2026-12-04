@@ -50,3 +50,7 @@ create policy "logados leem atleticas"  on public.atleticas for select to authen
 create policy "logados editam atleticas" on public.atleticas for all    to authenticated using (true) with check (true);
 create policy "logados leem reunioes"   on public.reunioes  for select to authenticated using (true);
 create policy "logados editam reunioes" on public.reunioes  for all    to authenticated using (true) with check (true);
+
+-- Libera as tabelas para o site (só para quem fez login; as regras acima continuam valendo).
+grant select, insert, update, delete on public.atleticas to authenticated;
+grant select, insert, update, delete on public.reunioes  to authenticated;
