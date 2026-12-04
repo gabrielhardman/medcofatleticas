@@ -131,7 +131,10 @@ export default function Painel({ usuario }) {
                   </td>
                   <td>{a.cidade ? `${a.cidade}/${a.estado}` : '—'}</td>
                   <td>{a.tipo || '—'}</td>
-                  <td>{a.reels_previstos ? `${a.reels_postados}/${a.reels_previstos}` : '—'}</td>
+                  <td>
+                    {a.reels_previstos ? `${a.reels_postados}/${a.reels_previstos}` : '—'}
+                    {a.reels_por_ano && <div style={{ marginTop: 4 }}><Pill cor="amarelo">Regra própria: {a.reels_por_ano}/ano</Pill></div>}
+                  </td>
                   <td>
                     <Pill cor={STORIES_COR[a.stories] || 'cinza'}>{a.stories || 'Sem dado'}</Pill>{' '}
                     <label className="sr-only" htmlFor={'st' + a.id}>Alterar stories de {a.nome}</label>

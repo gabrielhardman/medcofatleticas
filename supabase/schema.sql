@@ -17,6 +17,7 @@ create table if not exists public.atleticas (
   fim_contrato     date,
   reels_postados   int,
   reels_previstos  int,
+  reels_por_ano    int,                  -- só quando o contrato tem regra própria (ex.: 4 ou 8 por ano)
   reels_obs        text,
   stories          text,                 -- '100%', '>50%', '<50%' ou vazio
   pendencia_reels  text,
