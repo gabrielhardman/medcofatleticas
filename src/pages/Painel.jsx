@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import { useDados } from '../lib/useDados'
-import { STORIES_COR, TIPOS, arrobaInsta, fmtData, mesesParceria, tempoDesdeInicio, tempoParaFim, fmtDataHora, sugestoes } from '../lib/regras'
+import { STATUS, STORIES_COR, TIPOS, arrobaInsta, fmtData, mesesParceria, tempoDesdeInicio, tempoParaFim, fmtDataHora, sugestoes } from '../lib/regras'
 import { Icone, Pill } from '../components/ui'
 
 const FILTROS = [
@@ -37,6 +37,11 @@ export default function Painel({ usuario }) {
   if (filtro === 'stories') linhas = storiesBaixo
   if (filtro === 'reels') linhas = reelsPend
   if (busca) linhas = linhas.filter((a) => a.nome.toLowerCase().includes(busca.toLowerCase()))
+
+  async function mudarStatus(id, valor) {
+    await supabase.from('atleticas').update({ status: valor || null, atualizado_em: new Date() }).eq('id', id)
+    recarregar()
+  }
 
   async function mudarStories(id, valor) {
     await supabase.from('atleticas').update({ stories: valor || null, atualizado_em: new Date() }).eq('id', id)
@@ -161,7 +166,14 @@ export default function Painel({ usuario }) {
                       </>
                     ) : '—'}
                   </td>
-                  <td>{a.status || '—'}</td>
+                  <td>
+                    <label className="sr-only" htmlFor={'status' + a.id}>Status de {a.nome}</label>
+                    <select id={'status' + a.id} value={a.status || ''} onChange={(e) => mudarStatus(a.id, e.target.value)}
+                      style={{ minHeight: 36, borderRadius: 999, padding: '0 10px', fontWeight: 700, border: '1px solid #CFD0D4', ...(STATUS[a.status] || {}) }}>
+                      {!STATUS[a.status] && <option value="">—</option>}
+                      {Object.keys(STATUS).map((st) => <option key={st} value={st}>{st}</option>)}
+                    </select>
+                  </td>
                 </tr>
               ))}
             </tbody>

@@ -123,3 +123,10 @@ export function tempoParaFim(fim) {
   const md = mesesDias(hoje, f)
   return { ...md, texto: textoMesesDias(md) }
 }
+
+// Status da atlética: opções da caixa suspensa e suas cores.
+export const STATUS = {
+  'Concluído': { background: 'var(--verde-fundo)', color: 'var(--verde-texto)', borderColor: '#9FD3AE' },
+  'Reunião marcada': { background: 'var(--vermelho-claro)', color: 'var(--vermelho-escuro)', borderColor: '#E9A6AA' },
+  'Agendar reunião': { background: 'var(--amarelo-fundo)', color: 'var(--amarelo-texto)', borderColor: '#EBC777' },
+}

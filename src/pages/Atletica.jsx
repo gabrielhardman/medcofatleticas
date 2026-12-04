@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
-import { STORIES_COR, TIPOS, fmtData, fmtDataHora } from '../lib/regras'
+import { STATUS, STORIES_COR, TIPOS, fmtData, fmtDataHora } from '../lib/regras'
 import { Pill } from '../components/ui'
 
 // Campos editáveis da ficha, na ordem em que aparecem no formulário.
@@ -12,7 +12,7 @@ const CAMPOS = [
   { k: 'estado', r: 'Estado (UF)' },
   { k: 'instagram', r: 'Instagram (link)' },
   { k: 'tipo', r: 'Plano', op: ['', 'Premium', 'Elite'] },
-  { k: 'status', r: 'Status' },
+  { k: 'status', r: 'Status', op: ['', 'Concluído', 'Reunião marcada', 'Agendar reunião'] },
   { k: 'proximidade', r: 'Proximidade' },
   { k: 'responsavel', r: 'Responsável' },
   { k: 'telefone', r: 'Telefone' },
@@ -113,7 +113,7 @@ export default function Atletica() {
           <h1>{a.nome}</h1>
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 8 }}>
             {a.tipo && <Pill cor={a.tipo === 'Elite' ? 'roxo' : 'azul'}>{a.tipo}</Pill>}
-            {a.status && <Pill>{a.status}</Pill>}
+            {a.status && <span className="pill" style={STATUS[a.status]}>{a.status}</span>}
             {a.proximidade && <Pill>Proximidade: {a.proximidade}</Pill>}
           </div>
         </div>
