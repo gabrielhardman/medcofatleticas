@@ -56,3 +56,14 @@ create policy "logados editam reunioes" on public.reunioes  for all    to authen
 -- Libera as tabelas para o site (só para quem fez login; as regras acima continuam valendo).
 grant select, insert, update, delete on public.atleticas to authenticated;
 grant select, insert, update, delete on public.reunioes  to authenticated;
+
+-- Mensagens prontas para os grupos das atléticas
+create table if not exists public.mensagens (
+  id bigint generated always as identity primary key,
+  categoria text not null, titulo text not null, texto text not null,
+  ordem int default 0, criado_em timestamptz default now()
+);
+alter table public.mensagens enable row level security;
+drop policy if exists "logados usam mensagens" on public.mensagens;
+create policy "logados usam mensagens" on public.mensagens for all to authenticated using (true) with check (true);
+grant select, insert, update, delete on public.mensagens to authenticated;

@@ -30,6 +30,7 @@ export default function Layout({ usuario }) {
           <NavLink to="/reunioes"><Icone nome="reunioes" />Reuniões futuras</NavLink>
           <NavLink to="/sugeridas"><Icone nome="alerta" />Reuniões sugeridas</NavLink>
           <NavLink to="/realizadas"><Icone nome="check" />Reuniões realizadas</NavLink>
+          <NavLink to="/mensagens"><Icone nome="mensagem" />Mensagens prontas</NavLink>
         </nav>
 
         <div className="menu-rodape">

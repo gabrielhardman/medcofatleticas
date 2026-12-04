@@ -8,6 +8,7 @@ import Painel from './pages/Painel'
 import Reunioes from './pages/Reunioes'
 import Atletica from './pages/Atletica'
 import Realizadas from './pages/Realizadas'
+import Mensagens from './pages/Mensagens'
 import './theme.css'
 import { aplicarTema, temaSalvo } from './lib/tema'
 
@@ -33,6 +34,7 @@ function App() {
         <Route path="sugeridas" element={<Reunioes modo="sugeridas" />} />
         <Route path="atletica/:id" element={<Atletica />} />
         <Route path="realizadas" element={<Realizadas />} />
+        <Route path="mensagens" element={<Mensagens />} />
         <Route path="*" element={<Navigate to="/" />} />
       </Route>
     </Routes>
