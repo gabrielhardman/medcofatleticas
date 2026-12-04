@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import { useDados } from '../lib/useDados'
-import { STATUS, STORIES_COR, TIPOS, reelsDevidos, arrobaInsta, fmtData, mesesParceria, tempoDesdeInicio, tempoParaFim, fmtDataHora, sugestoes } from '../lib/regras'
+import { STATUS, STORIES_COR, TIPOS, reelsDevidos, reelsFaltando, LIMITE_PENDENCIA_REELS, temPendenciaReels, arrobaInsta, fmtData, mesesParceria, tempoDesdeInicio, tempoParaFim, fmtDataHora, sugestoes } from '../lib/regras'
 import { Icone, Pill } from '../components/ui'
 import Calendario from '../components/Calendario'
 
@@ -25,7 +25,7 @@ function ReelsCelula({ a, onSalvar }) {
   const devidos = reelsDevidos(a)
   const [valor, setValor] = useState(a.reels_postados ?? 0)
   useEffect(() => { setValor(a.reels_postados ?? 0) }, [a.reels_postados])
-  const atrasado = devidos !== null && Number(valor) < devidos
+  const atrasado = devidos !== null && devidos - (parseInt(valor, 10) || 0) >= LIMITE_PENDENCIA_REELS
   function salvar() {
     const n = Math.max(0, parseInt(valor, 10) || 0)
     if (n !== (a.reels_postados ?? 0)) onSalvar(n)
@@ -56,7 +56,7 @@ export default function Painel({ usuario }) {
   const porId = Object.fromEntries(atleticas.map((a) => [a.id, a]))
 
   const storiesBaixo = atleticas.filter((a) => a.stories === '<50%')
-  const reelsPend = atleticas.filter((a) => a.pendencia_reels)
+  const reelsPend = atleticas.filter(temPendenciaReels).sort((x, y) => reelsFaltando(y) - reelsFaltando(x))
 
   let linhas = atleticas
   if (filtro === 'stories') linhas = storiesBaixo
@@ -103,7 +103,7 @@ export default function Painel({ usuario }) {
         <div className="kpi"><span className="legenda">Stories abaixo de 50%</span><strong className="alerta">{storiesBaixo.length}</strong>
           <span className="legenda">{atleticas.filter((a) => a.stories === '100%').length} em 100%</span></div>
         <div className="kpi"><span className="legenda">Reels com pendência</span><strong className="alerta">{reelsPend.length}</strong>
-          <span className="legenda">{reelsPend.map((a) => a.nome).join(', ') || 'Nenhuma'}</span></div>
+          <span className="legenda">faltando 3 ou mais reels</span></div>
         <div className="kpi"><span className="legenda">Reuniões a agendar</span><strong>{sug.length}</strong>
           <span className="legenda">{atrasadas.length} atrasada(s)</span></div>
       </section>
@@ -122,7 +122,7 @@ export default function Painel({ usuario }) {
           {reelsPend.map((a) => (
             <div className="aviso" key={'r' + a.id}>
               <span className="ponto" />
-              <div><strong>{a.nome} · {a.pendencia_reels}</strong>
+              <div><strong><Link to={`/atletica/${a.id}`}>{a.nome}</Link> · faltam {reelsFaltando(a)} reels</strong>
                 <span className="legenda">Reels {a.reels_postados ?? 0}/{reelsDevidos(a) ?? '?'}</span></div>
             </div>
           ))}

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
-import { STATUS, STORIES_COR, TIPOS, reelsDevidos, fmtData, fmtDataHora } from '../lib/regras'
+import { STATUS, STORIES_COR, TIPOS, reelsDevidos, reelsFaltando, temPendenciaReels, fmtData, fmtDataHora } from '../lib/regras'
 import { Pill } from '../components/ui'
 
 // Campos editáveis da ficha, na ordem em que aparecem no formulário.
@@ -23,7 +23,6 @@ const CAMPOS = [
   { k: 'reels_por_ano', r: 'Regra própria de reels (por ano)', tipo: 'number' },
   { k: 'reels_obs', r: 'Obs. sobre reels' },
   { k: 'stories', r: 'Stories', op: ['', '100%', '>50%', '<50%'] },
-  { k: 'pendencia_reels', r: 'Pendência de reels' },
   { k: 'pendencia_stories', r: 'Pendência de stories' },
   { k: 'integrantes', r: 'Integrantes (um por linha: Nome - Cargo)', longo: true },
   { k: 'entregaveis', r: 'Entregáveis', longo: true },
@@ -173,7 +172,7 @@ export default function Atletica() {
                 </div>
                 {pctReels !== null && (
                   <div style={{ height: 10, borderRadius: 999, background: 'var(--fundo)' }} role="img" aria-label={`${pctReels}% dos reels`}>
-                    <div style={{ width: pctReels + '%', height: '100%', borderRadius: 999, background: pctReels < 50 ? 'var(--vermelho)' : 'var(--grafite)' }} />
+                    <div style={{ width: pctReels + '%', height: '100%', borderRadius: 999, background: temPendenciaReels(a) ? 'var(--vermelho)' : 'var(--grafite)' }} />
                   </div>
                 )}
               </div>
@@ -187,9 +186,9 @@ export default function Atletica() {
                     <span className="legenda">O padrão é 1 reels por mês; esta atlética tem contrato próprio.</span></div>
                 </div>
               )}
-              {(a.pendencia_reels || a.pendencia_stories) && (
+              {(temPendenciaReels(a) || a.pendencia_stories) && (
                 <div className="aviso"><span className="ponto" />
-                  <div>{a.pendencia_reels && <strong>{a.pendencia_reels}</strong>}{a.pendencia_stories && <strong>{a.pendencia_stories}</strong>}</div>
+                  <div>{temPendenciaReels(a) && <strong>Pendência de reels: faltam {reelsFaltando(a)}</strong>}{a.pendencia_stories && <strong>{a.pendencia_stories}</strong>}</div>
                 </div>
               )}
             </section>

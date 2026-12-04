@@ -143,3 +143,12 @@ export function reelsDevidos(a) {
   const { meses } = mesesDias(ini, ate)
   return a.reels_por_ano ? Math.floor((meses * a.reels_por_ano) / 12) : meses
 }
+
+// Pendência de reels: quando faltam 3 ou mais (ex.: 2/5 é pendência, 3/5 não).
+export const LIMITE_PENDENCIA_REELS = 3
+export function reelsFaltando(a) {
+  const devidos = reelsDevidos(a)
+  if (devidos === null) return 0
+  return Math.max(0, devidos - (a.reels_postados ?? 0))
+}
+export const temPendenciaReels = (a) => reelsFaltando(a) >= LIMITE_PENDENCIA_REELS
