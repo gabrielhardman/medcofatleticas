@@ -67,3 +67,7 @@ alter table public.mensagens enable row level security;
 drop policy if exists "logados usam mensagens" on public.mensagens;
 create policy "logados usam mensagens" on public.mensagens for all to authenticated using (true) with check (true);
 grant select, insert, update, delete on public.mensagens to authenticated;
+
+-- Campos adicionados depois
+alter table public.atleticas add column if not exists grupo_whatsapp text;
+alter table public.atleticas add column if not exists notas text; -- bloco de notas de pendências

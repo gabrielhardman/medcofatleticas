@@ -4,6 +4,7 @@ import { supabase } from '../lib/supabase'
 import { STATUS, STORIES_COR, TIPOS, reelsDevidos, reelsFaltando, temPendenciaReels, fmtData, fmtDataHora } from '../lib/regras'
 import { BotaoWhats, Numero, Pill } from '../components/ui'
 import EditarReuniao from '../components/EditarReuniao'
+import BlocoNotas from '../components/BlocoNotas'
 
 // Campos editáveis da ficha, na ordem em que aparecem no formulário.
 const CAMPOS = [
@@ -139,6 +140,8 @@ export default function Atletica() {
       </header>
 
       {msg && <p className="legenda" role="status">{msg}</p>}
+
+      {!editando && <BlocoNotas atletica={a} onSalvo={(v) => setA({ ...a, notas: v })} />}
 
       {editando ? (
         <form className="cartao" onSubmit={salvar}>

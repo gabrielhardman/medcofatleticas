@@ -181,7 +181,13 @@ export default function Painel({ usuario }) {
                     <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                       <Numero n={a.numero} />
                       <div>
-                        <Link to={`/atletica/${a.id}`} style={{ fontWeight: 700 }}>{a.nome}</Link>
+                        <span style={{ position: 'relative', display: 'inline-block', paddingRight: 10 }}>
+                          <Link to={`/atletica/${a.id}`} style={{ fontWeight: 700 }}>{a.nome}</Link>
+                          {a.notas && a.notas.trim() && (
+                            <span title={'Pendência: ' + a.notas} aria-label="Tem pendência anotada"
+                              style={{ position: 'absolute', top: -2, right: 0, width: 9, height: 9, borderRadius: '50%', background: '#E0A100', boxShadow: '0 0 0 2px var(--cartao)' }} />
+                          )}
+                        </span>
                         {a.instagram && (
                           <div><a href={a.instagram} target="_blank" rel="noreferrer" style={{ fontSize: 13, color: 'var(--texto-suave)' }}>{arrobaInsta(a.instagram)}</a></div>
                         )}
