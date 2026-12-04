@@ -9,6 +9,7 @@ import Reunioes from './pages/Reunioes'
 import Atletica from './pages/Atletica'
 import Realizadas from './pages/Realizadas'
 import Mensagens from './pages/Mensagens'
+import Manual from './pages/Manual'
 import './theme.css'
 import { aplicarTema, temaSalvo } from './lib/tema'
 
@@ -35,6 +36,7 @@ function App() {
         <Route path="atletica/:id" element={<Atletica />} />
         <Route path="realizadas" element={<Realizadas />} />
         <Route path="mensagens" element={<Mensagens />} />
+        <Route path="manual" element={<Manual />} />
         <Route path="*" element={<Navigate to="/" />} />
       </Route>
     </Routes>
