@@ -111,14 +111,6 @@ export default function Painel({ usuario }) {
       <div className="linha">
         <section className="cartao" style={{ flexGrow: 3 }}>
           <h2>Precisa da sua atenção</h2>
-          {atrasadas.map((s) => (
-            <div className="aviso" key={s.atletica_id + s.tipo}>
-              <span className="ponto" />
-              <div><strong><Link to={`/atletica/${s.atletica.id}`}>{s.atletica.nome}</Link> · reunião de {TIPOS[s.tipo].rotulo} atrasada</strong>
-                <span className="legenda">Era para {fmtData(s.alvo)} · contrato até {fmtData(s.atletica.fim_contrato)}</span></div>
-              <Link to="/sugeridas">Agendar</Link>
-            </div>
-          ))}
           {reelsPend.map((a) => (
             <div className="aviso" key={'r' + a.id}>
               <span className="ponto" />
@@ -126,15 +118,14 @@ export default function Painel({ usuario }) {
                 <span className="legenda">Reels {a.reels_postados ?? 0}/{reelsDevidos(a) ?? '?'}</span></div>
             </div>
           ))}
-          {sug.filter((s) => !s.atrasada).slice(0, 3).map((s) => (
-            <div className="aviso amarelo" key={'s' + s.atletica_id + s.tipo}>
+          {storiesBaixo.map((a) => (
+            <div className="aviso amarelo" key={'st' + a.id}>
               <span className="ponto" />
-              <div><strong>{s.atletica.nome} · {TIPOS[s.tipo].rotulo}</strong>
-                <span className="legenda">Sugerida para {fmtData(s.alvo)}</span></div>
-              <Link to="/sugeridas">Ver</Link>
+              <div><strong><Link to={`/atletica/${a.id}`}>{a.nome}</Link> · stories abaixo de 50%</strong>
+                {a.pendencia_stories && <span className="legenda">{a.pendencia_stories}</span>}</div>
             </div>
           ))}
-          {!atrasadas.length && !reelsPend.length && !sug.length && <p className="legenda">Tudo em dia.</p>}
+          {!reelsPend.length && !storiesBaixo.length && <p className="legenda">Nenhuma pendência das atléticas.</p>}
         </section>
 
         <section className="cartao" style={{ flexGrow: 2 }}>
