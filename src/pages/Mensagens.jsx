@@ -3,9 +3,9 @@ import { supabase } from '../lib/supabase'
 
 // Ordem das caixinhas; categorias novas entram no fim, em ordem alfabética.
 const ORDEM_CATEGORIAS = [
-  'Reels', 'Aprovação de conteúdo',
+  'Ideias de reels', 'Reels', 'Aprovação de conteúdo',
   'Aprovação de vídeo – aguardando segundo olhar', 'Aprovação de vídeo – liberado para postar', 'Aprovação de vídeo – pedir ajuste',
-  'Check-in de reels (atléticas sem postar)', 'Ideias de reels',
+  'Check-in de reels (atléticas sem postar)',
   'Descrição do grupo', 'Cupons e descontos', 'Brindes', 'Logos',
 ]
 const CHAVE_NOME = 'medcof-segundo-olhar'
