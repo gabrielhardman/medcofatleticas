@@ -84,3 +84,42 @@ export function mesesParceria(inicio, fim) {
   }
   return dias >= 16 ? meses + 1 : meses
 }
+
+// Diferença exata em meses e dias entre duas datas (de <= ate).
+function mesesDias(de, ate) {
+  let meses = (ate.getFullYear() - de.getFullYear()) * 12 + (ate.getMonth() - de.getMonth())
+  let dias = ate.getDate() - de.getDate()
+  if (dias < 0) {
+    meses -= 1
+    dias += new Date(ate.getFullYear(), ate.getMonth(), 0).getDate()
+  }
+  return { meses, dias }
+}
+
+function textoMesesDias({ meses, dias }) {
+  const partes = []
+  if (meses) partes.push(`${meses} ${meses === 1 ? 'mês' : 'meses'}`)
+  if (dias || !meses) partes.push(`${dias} ${dias === 1 ? 'dia' : 'dias'}`)
+  return partes.join(' e ')
+}
+
+const hojeSemHora = () => { const h = new Date(); return new Date(h.getFullYear(), h.getMonth(), h.getDate()) }
+const dataLocal = (iso) => { const [a, m, d] = iso.split('-').map(Number); return new Date(a, m - 1, d) }
+
+// Tempo desde o início do contrato até hoje.
+export function tempoDesdeInicio(inicio) {
+  if (!inicio) return null
+  const hoje = hojeSemHora(), ini = dataLocal(inicio)
+  if (ini > hoje) return { texto: `Começa em ${textoMesesDias(mesesDias(hoje, ini))}`, futuro: true }
+  const md = mesesDias(ini, hoje)
+  return { ...md, texto: textoMesesDias(md) }
+}
+
+// Tempo de hoje até o fim do contrato.
+export function tempoParaFim(fim) {
+  if (!fim) return null
+  const hoje = hojeSemHora(), f = dataLocal(fim)
+  if (f < hoje) return { texto: `Encerrado há ${textoMesesDias(mesesDias(f, hoje))}`, encerrado: true }
+  const md = mesesDias(hoje, f)
+  return { ...md, texto: textoMesesDias(md) }
+}

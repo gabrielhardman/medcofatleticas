@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import { useDados } from '../lib/useDados'
-import { STORIES_COR, TIPOS, arrobaInsta, fmtData, mesesParceria, fmtDataHora, sugestoes } from '../lib/regras'
+import { STORIES_COR, TIPOS, arrobaInsta, fmtData, mesesParceria, tempoDesdeInicio, tempoParaFim, fmtDataHora, sugestoes } from '../lib/regras'
 import { Icone, Pill } from '../components/ui'
 
 const FILTROS = [
@@ -10,6 +10,14 @@ const FILTROS = [
   { id: 'stories', rotulo: 'Stories < 50%' },
   { id: 'reels', rotulo: 'Reels com pendência' },
 ]
+
+// Célula de tempo em destaque; perto do fim (até 3 meses) fica em vermelho.
+function TempoCelula({ t, alerta }) {
+  if (!t) return <span className="legenda">—</span>
+  const perto = alerta && !t.encerrado && t.meses !== undefined && t.meses < 3
+  const cor = t.encerrado || t.futuro ? 'var(--texto-suave)' : perto ? 'var(--vermelho-escuro)' : 'var(--grafite)'
+  return <strong style={{ fontSize: 15, color: cor, whiteSpace: 'nowrap' }}>{t.texto}</strong>
+}
 
 export default function Painel({ usuario }) {
   const { atleticas, reunioes, carregando, erro, recarregar } = useDados()
@@ -119,7 +127,7 @@ export default function Painel({ usuario }) {
         </div>
         <div className="tabela-box">
           <table>
-            <thead><tr><th>Atlética</th><th>Cidade</th><th>Plano</th><th>Reels</th><th>Stories</th><th>Início do contrato</th><th>Fim do contrato</th><th>Parceria</th><th>Status</th></tr></thead>
+            <thead><tr><th>Atlética</th><th>Cidade</th><th>Plano</th><th>Reels</th><th>Stories</th><th>Tempo desde o início</th><th>Tempo para o fim</th><th>Contrato</th><th>Status</th></tr></thead>
             <tbody>
               {linhas.map((a) => (
                 <tr key={a.id}>
@@ -142,9 +150,17 @@ export default function Painel({ usuario }) {
                       <option value="">—</option><option>100%</option><option>&gt;50%</option><option>&lt;50%</option>
                     </select>
                   </td>
-                  <td>{fmtData(a.inicio_contrato)}</td>
-                  <td>{fmtData(a.fim_contrato)}</td>
-                  <td>{(() => { const m = mesesParceria(a.inicio_contrato, a.fim_contrato); return m === null ? '—' : `${m} ${m === 1 ? 'mês' : 'meses'}` })()}</td>
+                  <td><TempoCelula t={tempoDesdeInicio(a.inicio_contrato)} /></td>
+                  <td><TempoCelula t={tempoParaFim(a.fim_contrato)} alerta /></td>
+                  <td style={{ fontSize: 13, color: 'var(--texto-suave)', lineHeight: 1.5, whiteSpace: 'nowrap' }}>
+                    {a.inicio_contrato || a.fim_contrato ? (
+                      <>
+                        <div>Início: {fmtData(a.inicio_contrato)}</div>
+                        <div>Fim: {fmtData(a.fim_contrato)}</div>
+                        <div>{(() => { const m = mesesParceria(a.inicio_contrato, a.fim_contrato); return m === null ? '' : `Parceria de ${m} ${m === 1 ? 'mês' : 'meses'}` })()}</div>
+                      </>
+                    ) : '—'}
+                  </td>
                   <td>{a.status || '—'}</td>
                 </tr>
               ))}
