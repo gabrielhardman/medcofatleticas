@@ -52,6 +52,11 @@ export default function Realizadas() {
     recarregar()
   }
 
+  async function marcarNotion(id, valor) {
+    await supabase.from('reunioes').update({ publicado_notion: valor }).eq('id', id)
+    recarregar()
+  }
+
   async function salvarResumo(id) {
     await supabase.from('reunioes').update({ pauta: texto || null }).eq('id', id)
     setEditando(null)
@@ -78,7 +83,7 @@ export default function Realizadas() {
         <div className="kpi">
           <span className="legenda">Total de reuniões realizadas</span>
           <strong>{todasRealizadas.length}</strong>
-          <span className="legenda">{noMes} neste mês</span>
+          <span className="legenda">{noMes} neste mês · {todasRealizadas.filter((r) => !r.publicado_notion).length} sem publicar no Notion</span>
         </div>
         {porTipo.map(({ t, n }) => (
           <div className="kpi" key={t}>
@@ -110,6 +115,12 @@ export default function Realizadas() {
                   {porId[r.atletica_id]?.nome}
                 </Link>
                 <Pill cor={TIPOS[r.tipo]?.cor}>{TIPOS[r.tipo]?.rotulo}</Pill>
+                <label style={{ display: 'inline-flex', alignItems: 'center', gap: 8, minHeight: 40, padding: '0 12px', borderRadius: 999, cursor: 'pointer', fontSize: 14, fontWeight: 700,
+                  background: r.publicado_notion ? 'var(--verde-fundo)' : 'var(--aviso-amarelo)', color: r.publicado_notion ? 'var(--verde-texto)' : 'var(--amarelo-texto)' }}>
+                  <input type="checkbox" checked={!!r.publicado_notion} onChange={(e) => marcarNotion(r.id, e.target.checked)}
+                    style={{ width: 18, height: 18, accentColor: '#1B6431' }} />
+                  Publicou no Notion?
+                </label>
               </div>
               {editando === r.id ? (
                 <div className="campo">
