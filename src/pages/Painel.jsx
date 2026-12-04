@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import { useDados } from '../lib/useDados'
-import { STORIES_COR, TIPOS, fmtData, fmtDataHora, sugestoes } from '../lib/regras'
+import { STORIES_COR, TIPOS, arrobaInsta, fmtData, fmtDataHora, sugestoes } from '../lib/regras'
 import { Icone, Pill } from '../components/ui'
 
 const FILTROS = [
@@ -123,7 +123,12 @@ export default function Painel({ usuario }) {
             <tbody>
               {linhas.map((a) => (
                 <tr key={a.id}>
-                  <td><Link to={`/atletica/${a.id}`} style={{ fontWeight: 700 }}>{a.nome}</Link></td>
+                  <td>
+                    <Link to={`/atletica/${a.id}`} style={{ fontWeight: 700 }}>{a.nome}</Link>
+                    {a.instagram && (
+                      <div><a href={a.instagram} target="_blank" rel="noreferrer" style={{ fontSize: 13, color: 'var(--texto-suave)' }}>{arrobaInsta(a.instagram)}</a></div>
+                    )}
+                  </td>
                   <td>{a.cidade ? `${a.cidade}/${a.estado}` : '—'}</td>
                   <td>{a.tipo || '—'}</td>
                   <td>{a.reels_previstos ? `${a.reels_postados}/${a.reels_previstos}` : '—'}</td>

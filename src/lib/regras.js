@@ -62,3 +62,10 @@ export const fmtMes = (d) => {
   const s = new Date(d).toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' })
   return s.charAt(0).toUpperCase() + s.slice(1)
 }
+
+// "https://www.instagram.com/aaamedages/" -> "@aaamedages"
+export function arrobaInsta(url) {
+  if (!url) return null
+  const m = url.match(/instagram\.com\/([^/?#]+)/i)
+  return '@' + (m ? m[1] : url.replace(/^@/, ''))
+}
