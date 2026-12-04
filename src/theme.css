@@ -81,7 +81,7 @@ input:focus, select:focus, textarea:focus, button:focus-visible, a:focus-visible
 
 /* ---------- tabelas e listas ---------- */
 .tabela-box { overflow-x: auto; }
-table { width: 100%; min-width: 760px; border-collapse: collapse; font-size: 14px; }
+table { width: 100%; min-width: 1000px; border-collapse: collapse; font-size: 14px; }
 th { text-align: left; color: var(--texto-suave); font-size: 13px; padding: 10px 12px; border-bottom: 1px solid var(--borda); }
 td { padding: 10px 12px; border-bottom: 1px solid #F0F0F2; }
 td select { min-height: 36px; border: 1px solid #CFD0D4; border-radius: 8px; padding: 0 6px; background: #fff; }

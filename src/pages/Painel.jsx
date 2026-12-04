@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import { useDados } from '../lib/useDados'
-import { STORIES_COR, TIPOS, arrobaInsta, fmtData, fmtDataHora, sugestoes } from '../lib/regras'
+import { STORIES_COR, TIPOS, arrobaInsta, fmtData, mesesParceria, fmtDataHora, sugestoes } from '../lib/regras'
 import { Icone, Pill } from '../components/ui'
 
 const FILTROS = [
@@ -119,7 +119,7 @@ export default function Painel({ usuario }) {
         </div>
         <div className="tabela-box">
           <table>
-            <thead><tr><th>Atlética</th><th>Cidade</th><th>Plano</th><th>Reels</th><th>Stories</th><th>Fim do contrato</th><th>Status</th></tr></thead>
+            <thead><tr><th>Atlética</th><th>Cidade</th><th>Plano</th><th>Reels</th><th>Stories</th><th>Início do contrato</th><th>Fim do contrato</th><th>Parceria</th><th>Status</th></tr></thead>
             <tbody>
               {linhas.map((a) => (
                 <tr key={a.id}>
@@ -139,7 +139,9 @@ export default function Painel({ usuario }) {
                       <option value="">—</option><option>100%</option><option>&gt;50%</option><option>&lt;50%</option>
                     </select>
                   </td>
+                  <td>{fmtData(a.inicio_contrato)}</td>
                   <td>{fmtData(a.fim_contrato)}</td>
+                  <td>{(() => { const m = mesesParceria(a.inicio_contrato, a.fim_contrato); return m === null ? '—' : `${m} ${m === 1 ? 'mês' : 'meses'}` })()}</td>
                   <td>{a.status || '—'}</td>
                 </tr>
               ))}

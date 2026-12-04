@@ -69,3 +69,18 @@ export function arrobaInsta(url) {
   const m = url.match(/instagram\.com\/([^/?#]+)/i)
   return '@' + (m ? m[1] : url.replace(/^@/, ''))
 }
+
+// Meses de parceria entre início e fim do contrato.
+// Sobra de 16 dias ou mais conta como mais um mês; 15 dias ou menos não conta.
+export function mesesParceria(inicio, fim) {
+  if (!inicio || !fim) return null
+  const [a1, m1, d1] = inicio.split('-').map(Number)
+  const [a2, m2, d2] = fim.split('-').map(Number)
+  let meses = (a2 - a1) * 12 + (m2 - m1)
+  let dias = d2 - d1
+  if (dias < 0) {
+    meses -= 1
+    dias += new Date(a2, m2 - 1, 0).getDate() // dias do mês anterior ao fim
+  }
+  return dias >= 16 ? meses + 1 : meses
+}
