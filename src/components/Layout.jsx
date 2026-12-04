@@ -10,7 +10,7 @@ export default function Layout() {
         <nav aria-label="Menu principal">
           <NavLink to="/" end><Icone nome="painel" />Painel</NavLink>
           <NavLink to="/reunioes"><Icone nome="reunioes" />Reuniões futuras</NavLink>
-          <NavLink to="/sugeridas"><Icone nome="alerta" />Sugeridas / atrasadas</NavLink>
+          <NavLink to="/sugeridas"><Icone nome="alerta" />Reuniões sugeridas</NavLink>
           <NavLink to="/realizadas"><Icone nome="check" />Reuniões realizadas</NavLink>
         </nav>
         <button className="sair" onClick={() => supabase.auth.signOut()}><Icone nome="sair" />Sair</button>

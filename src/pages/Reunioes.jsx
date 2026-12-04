@@ -72,7 +72,7 @@ export default function Reunioes({ modo = 'futuras' }) {
   }
 
   async function desagendar(x) {
-    if (!window.confirm(`Desagendar a reunião de ${x.atletica?.nome ?? ''}? Se for de 6 ou 3 meses, ela volta para Sugeridas / atrasadas.`)) return
+    if (!window.confirm(`Desagendar a reunião de ${x.atletica?.nome ?? ''}? Se for de 6 ou 3 meses, ela volta para Reuniões sugeridas.`)) return
     await supabase.from('reunioes').update({ status: 'cancelada' }).eq('id', x.id)
     recarregar()
   }
@@ -88,7 +88,7 @@ export default function Reunioes({ modo = 'futuras' }) {
     <>
       <header className="topo">
         <div>
-          <h1>{modo === 'futuras' ? 'Reuniões futuras' : 'Reuniões sugeridas / atrasadas'}</h1>
+          <h1>{modo === 'futuras' ? 'Reuniões futuras' : 'Reuniões sugeridas'}</h1>
           <p className="legenda">{modo === 'futuras'
             ? 'Reuniões já marcadas, por ordem de data.'
             : 'O app sugere as reuniões de 6 e 3 meses pelas datas de contrato. Clique em Agendar e confirme o horário.'}</p>
