@@ -10,6 +10,10 @@ export default function Layout({ usuario }) {
   const nomeAtual = usuario?.user_metadata?.nome || ''
   const [nome, setNome] = useState(nomeAtual)
   const [msg, setMsg] = useState('')
+  const [editandoSenha, setEditandoSenha] = useState(false)
+  const [senha, setSenha] = useState('')
+  const [senha2, setSenha2] = useState('')
+  const [msgSenha, setMsgSenha] = useState('')
 
   useEffect(() => { aplicarTema(tema) }, [tema])
   useEffect(() => { setNome(nomeAtual) }, [nomeAtual])
@@ -19,6 +23,20 @@ export default function Layout({ usuario }) {
     const { error } = await supabase.auth.updateUser({ data: { nome: nome.trim() } })
     setMsg(error ? 'Não foi possível salvar.' : '')
     if (!error) setEditandoNome(false)
+  }
+
+  async function salvarSenha(e) {
+    e.preventDefault()
+    if (senha.length < 6) { setMsgSenha('A senha precisa ter pelo menos 6 caracteres.'); return }
+    if (senha !== senha2) { setMsgSenha('As duas senhas não são iguais.'); return }
+    const { error } = await supabase.auth.updateUser({ password: senha })
+    if (error) {
+      setMsgSenha(/different/i.test(error.message) ? 'A nova senha precisa ser diferente da atual.' : 'Não foi possível alterar: ' + error.message)
+      return
+    }
+    setSenha(''); setSenha2(''); setEditandoSenha(false)
+    setMsgSenha('Senha alterada ✓')
+    setTimeout(() => setMsgSenha(''), 3000)
   }
 
   return (
@@ -55,6 +73,28 @@ export default function Layout({ usuario }) {
               <span style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', minWidth: 0 }}>
                 <span style={{ fontWeight: 700, color: 'var(--grafite)' }}>{nomeAtual || 'Definir meu nome'}</span>
                 <span style={{ fontSize: 12 }}>Editar nome</span>
+              </span>
+            </button>
+          )}
+
+          {editandoSenha ? (
+            <form onSubmit={salvarSenha} className="campo" style={{ padding: '0 8px' }}>
+              <label htmlFor="nova-senha">Nova senha</label>
+              <input id="nova-senha" type="password" autoComplete="new-password" value={senha} onChange={(e) => setSenha(e.target.value)} autoFocus />
+              <label htmlFor="nova-senha2">Repita a nova senha</label>
+              <input id="nova-senha2" type="password" autoComplete="new-password" value={senha2} onChange={(e) => setSenha2(e.target.value)} />
+              <div style={{ display: 'flex', gap: 8 }}>
+                <button className="btn" style={{ minHeight: 40, padding: '0 14px' }}>Salvar</button>
+                <button type="button" className="chip" onClick={() => { setEditandoSenha(false); setSenha(''); setSenha2(''); setMsgSenha('') }}>Cancelar</button>
+              </div>
+              {msgSenha && <p className="erro">{msgSenha}</p>}
+            </form>
+          ) : (
+            <button className="sair" onClick={() => { setEditandoSenha(true); setMsgSenha('') }}>
+              <Icone nome="cadeado" />
+              <span style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start' }}>
+                Alterar senha
+                {msgSenha && <span style={{ fontSize: 12, color: 'var(--verde-texto)' }}>{msgSenha}</span>}
               </span>
             </button>
           )}
