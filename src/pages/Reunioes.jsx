@@ -1,0 +1,150 @@
+import { useMemo, useState } from 'react'
+import { supabase } from '../lib/supabase'
+import { useDados } from '../lib/useDados'
+import { TIPOS, fmtData, fmtDataHora, fmtMes, sugestoes } from '../lib/regras'
+import { Pill } from '../components/ui'
+
+const ABAS = ['todas', '6_meses', '3_meses', 'a_pedido', 'troca_gestao']
+
+export default function Reunioes() {
+  const { atleticas, reunioes, carregando, erro, recarregar } = useDados()
+  const [aba, setAba] = useState('todas')
+  const [form, setForm] = useState({ atletica_id: '', tipo: '6_meses', data: '', hora: '19:00', pauta: '' })
+  const [salvando, setSalvando] = useState(false)
+  const [msg, setMsg] = useState('')
+
+  const porId = Object.fromEntries(atleticas.map((a) => [a.id, a]))
+  const hoje = new Date()
+
+  // Junta reuniões marcadas (futuras) com as sugeridas pelo app e agrupa por mês.
+  const meses = useMemo(() => {
+    const marcadas = reunioes
+      .filter((r) => r.status === 'agendada' && r.data && new Date(r.data) >= new Date(Date.now() - 86400000))
+      .map((r) => ({ ...r, quando: new Date(r.data), atletica: porId[r.atletica_id] }))
+    const sugeridas = sugestoes(atleticas, reunioes).map((s) => ({ ...s, quando: s.atrasada ? hoje : s.alvo }))
+    const todas = [...marcadas, ...sugeridas]
+      .filter((x) => aba === 'todas' || x.tipo === aba)
+      .sort((a, b) => a.quando - b.quando)
+    const grupos = {}
+    for (const x of todas) (grupos[fmtMes(x.quando)] ??= []).push(x)
+    return Object.entries(grupos)
+  }, [atleticas, reunioes, aba])
+
+  function preencher(x) {
+    setForm((f) => ({ ...f, atletica_id: String(x.atletica_id), tipo: x.tipo }))
+    document.getElementById('nova')?.scrollIntoView({ behavior: 'smooth' })
+  }
+
+  async function salvar(e) {
+    e.preventDefault()
+    setSalvando(true)
+    const data = form.data ? new Date(`${form.data}T${form.hora || '00:00'}`) : null
+    const { error } = await supabase.from('reunioes').insert({
+      atletica_id: Number(form.atletica_id), tipo: form.tipo, data, pauta: form.pauta || null,
+    })
+    setSalvando(false)
+    setMsg(error ? 'Não foi possível salvar: ' + error.message : 'Reunião agendada.')
+    if (!error) { setForm((f) => ({ ...f, data: '', pauta: '' })); recarregar() }
+  }
+
+  async function marcarRealizada(id) {
+    await supabase.from('reunioes').update({ status: 'realizada' }).eq('id', id)
+    recarregar()
+  }
+
+  if (carregando) return <p className="legenda">Carregando…</p>
+
+  return (
+    <>
+      <header className="topo">
+        <div>
+          <h1>Reuniões</h1>
+          <p className="legenda">O app sugere as reuniões de 6 e 3 meses pelas datas de contrato; você só confirma o horário.</p>
+        </div>
+        <div role="group" aria-label="Tipo de reunião" style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+          {ABAS.map((t) => (
+            <button key={t} className="chip" aria-pressed={aba === t} onClick={() => setAba(t)}>
+              {t === 'todas' ? 'Todas' : TIPOS[t].rotulo}
+            </button>
+          ))}
+        </div>
+      </header>
+
+      {erro && <p className="erro">Erro ao carregar dados: {erro}</p>}
+
+      <div className="linha" style={{ alignItems: 'flex-start' }}>
+        <section style={{ flex: '999 1 560px', display: 'flex', flexDirection: 'column', gap: 20 }}>
+          {meses.length === 0 && <div className="cartao"><p className="legenda">Nada por aqui.</p></div>}
+          {meses.map(([mes, itens]) => (
+            <div className="cartao" key={mes} style={{ gap: 4 }}>
+              <h2 style={{ marginBottom: 8 }}>{mes}</h2>
+              {itens.map((x) => (
+                <div className="item" key={(x.id ?? 's') + '-' + x.atletica_id + x.tipo}>
+                  <div className={'data' + (x.sugestao ? (x.atrasada ? ' atrasada' : '') : ' marcada')}>
+                    {x.sugestao ? (x.atrasada ? 'Atrasada' : 'Sugerida') : fmtDataHora(x.data)}
+                  </div>
+                  <div style={{ flex: '1 1 220px' }}>
+                    <strong>{x.atletica?.nome}</strong>
+                    <p className="legenda">
+                      {x.sugestao ? `Previsão ${fmtData(x.alvo)} · ` : ''}contrato até {fmtData(x.atletica?.fim_contrato)}
+                    </p>
+                  </div>
+                  <Pill cor={TIPOS[x.tipo].cor}>{TIPOS[x.tipo].rotulo}</Pill>
+                  {x.sugestao
+                    ? <button className="chip" onClick={() => preencher(x)}>Agendar</button>
+                    : <button className="chip" onClick={() => marcarRealizada(x.id)}>Marcar realizada</button>}
+                </div>
+              ))}
+            </div>
+          ))}
+        </section>
+
+        <aside style={{ flex: '1 1 340px', display: 'flex', flexDirection: 'column', gap: 20 }}>
+          <form id="nova" className="cartao" onSubmit={salvar}>
+            <h2>Nova reunião</h2>
+            <div className="campo">
+              <label htmlFor="atl">Atlética</label>
+              <select id="atl" required value={form.atletica_id} onChange={(e) => setForm({ ...form, atletica_id: e.target.value })}>
+                <option value="">Escolha…</option>
+                {atleticas.map((a) => <option key={a.id} value={a.id}>{a.nome}</option>)}
+              </select>
+            </div>
+            <div className="campo">
+              <span>Motivo</span>
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+                {['a_pedido', '6_meses', '3_meses', 'troca_gestao'].map((t) => (
+                  <button type="button" key={t} className="chip" aria-pressed={form.tipo === t} onClick={() => setForm({ ...form, tipo: t })}>
+                    {TIPOS[t].rotulo}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <div style={{ display: 'flex', gap: 12 }}>
+              <div className="campo" style={{ flex: 1 }}>
+                <label htmlFor="dt">Data</label>
+                <input id="dt" type="date" required value={form.data} onChange={(e) => setForm({ ...form, data: e.target.value })} />
+              </div>
+              <div className="campo" style={{ flex: 1 }}>
+                <label htmlFor="hr">Horário</label>
+                <input id="hr" type="time" value={form.hora} onChange={(e) => setForm({ ...form, hora: e.target.value })} />
+              </div>
+            </div>
+            <div className="campo">
+              <label htmlFor="pauta">Pauta</label>
+              <textarea id="pauta" rows="3" value={form.pauta} onChange={(e) => setForm({ ...form, pauta: e.target.value })} />
+            </div>
+            <button className="btn" disabled={salvando}>{salvando ? 'Salvando…' : 'Agendar reunião'}</button>
+            {msg && <p className="legenda" role="status">{msg}</p>}
+          </form>
+
+          <section className="cartao" style={{ background: 'var(--grafite)', color: '#fff' }}>
+            <h2 style={{ fontSize: 18 }}>Regras automáticas</h2>
+            <p style={{ margin: 0, fontSize: 14, lineHeight: 1.5 }}>6 meses antes do fim do contrato: reunião de balanço.</p>
+            <p style={{ margin: 0, fontSize: 14, lineHeight: 1.5 }}>3 meses antes: reunião de renovação.</p>
+            <p style={{ margin: 0, fontSize: 14, lineHeight: 1.5 }}>Sugestões aparecem até 100 dias antes e ficam como atrasadas por 60 dias.</p>
+          </section>
+        </aside>
+      </div>
+    </>
+  )
+}

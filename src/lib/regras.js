@@ -1,0 +1,61 @@
+// Regras de negócio: quando sugerir reuniões e como rotular as coisas.
+
+export const TIPOS = {
+  a_pedido: { rotulo: 'A pedido', cor: 'azul' },
+  '6_meses': { rotulo: '6 meses', cor: 'vermelho' },
+  '3_meses': { rotulo: '3 meses', cor: 'amarelo' },
+  troca_gestao: { rotulo: 'Troca de gestão', cor: 'roxo' },
+  apresentacao: { rotulo: 'Apresentação', cor: 'azul' },
+}
+
+export const CORES_PILL = {
+  vermelho: { background: 'var(--vermelho-claro)', color: 'var(--vermelho-escuro)' },
+  amarelo: { background: 'var(--amarelo-fundo)', color: 'var(--amarelo-texto)' },
+  azul: { background: 'var(--azul-fundo)', color: 'var(--azul-texto)' },
+  roxo: { background: 'var(--roxo-fundo)', color: 'var(--roxo-texto)' },
+  verde: { background: 'var(--verde-fundo)', color: 'var(--verde-texto)' },
+  cinza: { background: '#EEEEF0', color: '#4A4C52' },
+}
+
+export const STORIES_COR = { '100%': 'verde', '>50%': 'amarelo', '<50%': 'vermelho' }
+
+// Quantos dias antes de hoje uma sugestão ainda aparece como "atrasada".
+const JANELA_ATRASO_DIAS = 60
+// Quantos dias à frente o app já mostra sugestões.
+const JANELA_FUTURO_DIAS = 100
+
+const DIA = 86400000
+
+function menosMeses(dataISO, meses) {
+  const d = new Date(dataISO + 'T12:00:00')
+  d.setMonth(d.getMonth() - meses)
+  return d
+}
+
+// Gera as reuniões de 6 e 3 meses que ainda não foram marcadas.
+export function sugestoes(atleticas, reunioes, hoje = new Date()) {
+  const lista = []
+  for (const a of atleticas) {
+    if (!a.fim_contrato) continue
+    for (const [tipo, meses] of [['6_meses', 6], ['3_meses', 3]]) {
+      const alvo = menosMeses(a.fim_contrato, meses)
+      const diff = (alvo - hoje) / DIA
+      if (diff < -JANELA_ATRASO_DIAS || diff > JANELA_FUTURO_DIAS) continue
+      const jaTem = reunioes.some((r) => r.atletica_id === a.id && r.tipo === tipo && r.status !== 'cancelada')
+      if (jaTem) continue
+      lista.push({ sugestao: true, atletica_id: a.id, atletica: a, tipo, alvo, atrasada: diff < 0 })
+    }
+  }
+  return lista.sort((x, y) => x.alvo - y.alvo)
+}
+
+export const fmtData = (d) =>
+  d ? new Date(d).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric' }) : '—'
+
+export const fmtDataHora = (d) =>
+  new Date(d).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })
+
+export const fmtMes = (d) => {
+  const s = new Date(d).toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' })
+  return s.charAt(0).toUpperCase() + s.slice(1)
+}

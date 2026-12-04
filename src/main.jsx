@@ -1,0 +1,40 @@
+import { StrictMode, useEffect, useState } from 'react'
+import { createRoot } from 'react-dom/client'
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
+import { supabase } from './lib/supabase'
+import Layout from './components/Layout'
+import Login from './pages/Login'
+import Painel from './pages/Painel'
+import Reunioes from './pages/Reunioes'
+import './theme.css'
+
+function App() {
+  const [sessao, setSessao] = useState(undefined)
+
+  useEffect(() => {
+    supabase.auth.getSession().then(({ data }) => setSessao(data.session))
+    const { data } = supabase.auth.onAuthStateChange((_e, s) => setSessao(s))
+    return () => data.subscription.unsubscribe()
+  }, [])
+
+  if (sessao === undefined) return null
+  if (!sessao) return <Login />
+
+  return (
+    <Routes>
+      <Route element={<Layout />}>
+        <Route index element={<Painel usuario={sessao.user} />} />
+        <Route path="reunioes" element={<Reunioes />} />
+        <Route path="*" element={<Navigate to="/" />} />
+      </Route>
+    </Routes>
+  )
+}
+
+createRoot(document.getElementById('root')).render(
+  <StrictMode>
+    <BrowserRouter>
+      <App />
+    </BrowserRouter>
+  </StrictMode>
+)

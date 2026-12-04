@@ -1,0 +1,52 @@
+-- Rode este arquivo uma vez no Supabase: SQL Editor > New query > colar > Run.
+
+create table if not exists public.atleticas (
+  id               bigint generated always as identity primary key,
+  numero           int,
+  nome             text not null,
+  instagram        text,
+  status           text,
+  faculdade        text,
+  cidade           text,
+  estado           text,
+  responsavel      text,
+  telefone         text,
+  proximidade      text,
+  tipo             text,                 -- Premium / Elite
+  inicio_contrato  date,
+  fim_contrato     date,
+  reels_postados   int,
+  reels_previstos  int,
+  reels_obs        text,
+  stories          text,                 -- '100%', '>50%', '<50%' ou vazio
+  pendencia_reels  text,
+  pendencia_stories text,
+  entregaveis      text,
+  contrato_url     text,
+  observacoes      text,
+  atualizado_em    timestamptz default now()
+);
+
+create table if not exists public.reunioes (
+  id           bigint generated always as identity primary key,
+  atletica_id  bigint not null references public.atleticas(id) on delete cascade,
+  tipo         text not null check (tipo in ('a_pedido','6_meses','3_meses','troca_gestao','apresentacao')),
+  data         timestamptz,
+  status       text not null default 'agendada' check (status in ('agendada','realizada','cancelada')),
+  pauta        text,
+  criado_em    timestamptz default now()
+);
+
+-- Segurança: só quem fez login lê e altera. Visitantes sem login não veem nada.
+alter table public.atleticas enable row level security;
+alter table public.reunioes  enable row level security;
+
+drop policy if exists "logados leem atleticas" on public.atleticas;
+drop policy if exists "logados editam atleticas" on public.atleticas;
+drop policy if exists "logados leem reunioes" on public.reunioes;
+drop policy if exists "logados editam reunioes" on public.reunioes;
+
+create policy "logados leem atleticas"  on public.atleticas for select to authenticated using (true);
+create policy "logados editam atleticas" on public.atleticas for all    to authenticated using (true) with check (true);
+create policy "logados leem reunioes"   on public.reunioes  for select to authenticated using (true);
+create policy "logados editam reunioes" on public.reunioes  for all    to authenticated using (true) with check (true);
