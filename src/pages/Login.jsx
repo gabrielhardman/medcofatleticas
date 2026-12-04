@@ -46,7 +46,7 @@ export default function Login() {
           </div>
           {erro && <p className="erro" role="alert">{erro}</p>}
           <button className="btn" style={{ minHeight: 52 }} disabled={enviando}>{enviando ? 'Entrando…' : 'Entrar'}</button>
-          <div className="aviso" style={{ background: '#F6F6F7', fontSize: 13, color: '#4A4C52' }}>
+          <div className="aviso" style={{ background: 'var(--fundo)', fontSize: 13, color: 'var(--texto-suave)' }}>
             <Icone nome="cadeado" tamanho={18} />
             <span>Acesso restrito à equipe Medcof. Os dados das atléticas são confidenciais.</span>
           </div>

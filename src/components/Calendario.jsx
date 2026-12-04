@@ -24,10 +24,10 @@ export default function Calendario({ reunioes, porId }) {
   const titulo = mes.toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' })
   const doDia = diaSel ? porDia[chave(diaSel)] ?? [] : []
 
-  const navBtn = { width: 40, height: 40, borderRadius: 10, border: '1px solid #CFD0D4', background: '#fff', fontSize: 18, fontWeight: 700 }
+  const navBtn = { width: 40, height: 40, borderRadius: 10, border: '1px solid var(--borda-campo)', background: 'var(--cartao)', color: 'var(--grafite)', fontSize: 18, fontWeight: 700 }
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 10, marginTop: 8, paddingTop: 16, borderTop: '1px solid #F0F0F2' }}>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 10, marginTop: 8, paddingTop: 16, borderTop: '1px solid var(--linha)' }}>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
         <button style={navBtn} aria-label="Mês anterior" onClick={() => { setMes(new Date(mes.getFullYear(), mes.getMonth() - 1, 1)); setDiaSel(null) }}>‹</button>
         <strong style={{ fontFamily: 'var(--fonte-titulo)', fontSize: 17, textTransform: 'capitalize' }}>{titulo}</strong>
@@ -47,11 +47,11 @@ export default function Calendario({ reunioes, porId }) {
               style={{
                 position: 'relative', height: 40, borderRadius: 10, border: 'none', fontSize: 14,
                 fontWeight: ehHoje || tem ? 700 : 400, cursor: tem ? 'pointer' : 'default',
-                background: sel ? 'var(--grafite)' : ehHoje ? 'var(--vermelho-claro)' : 'transparent',
-                color: sel ? '#fff' : 'var(--grafite)',
+                background: sel ? 'var(--inverso-fundo)' : ehHoje ? 'var(--vermelho-claro)' : 'transparent',
+                color: sel ? 'var(--inverso-texto)' : 'var(--grafite)',
               }}>
               {d.getDate()}
-              {tem && <span aria-hidden="true" style={{ position: 'absolute', bottom: 5, left: '50%', transform: 'translateX(-50%)', width: 6, height: 6, borderRadius: '50%', background: sel ? '#fff' : 'var(--vermelho)' }} />}
+              {tem && <span aria-hidden="true" style={{ position: 'absolute', bottom: 5, left: '50%', transform: 'translateX(-50%)', width: 6, height: 6, borderRadius: '50%', background: sel ? 'var(--inverso-texto)' : 'var(--vermelho)' }} />}
             </button>
           )
         })}

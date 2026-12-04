@@ -37,7 +37,7 @@ function ReelsCelula({ a, onSalvar }) {
       <input id={'reels' + a.id} type="number" min="0" value={valor}
         onChange={(e) => setValor(e.target.value)} onBlur={salvar}
         onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur() }}
-        style={{ width: 56, minHeight: 36, borderRadius: 8, border: '1px solid #CFD0D4', padding: '0 6px', fontWeight: 700,
+        style={{ width: 56, minHeight: 36, borderRadius: 8, border: '1px solid var(--borda-campo)', padding: '0 6px', fontWeight: 700,
           color: atrasado ? 'var(--vermelho-escuro)' : 'var(--grafite)' }} />
       <span style={{ fontWeight: 700 }}>/ {devidos ?? '—'}</span>
     </span>
@@ -109,12 +109,12 @@ export default function Painel({ usuario }) {
       <header className="topo">
         <div>
           <p className="legenda">{hoje.toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}</p>
-          <h1>Olá{usuario?.email ? `, ${usuario.email.split('@')[0]}` : ''}</h1>
+          <h1>Olá, {usuario?.user_metadata?.nome || usuario?.email?.split('@')[0]}</h1>
         </div>
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12 }}>
           <label htmlFor="busca" className="sr-only">Buscar atlética</label>
           <input id="busca" type="search" placeholder="Buscar atlética…" value={busca} onChange={(e) => setBusca(e.target.value)}
-            style={{ minHeight: 44, width: 240, border: '1px solid #CFD0D4', borderRadius: 12, padding: '0 14px' }} />
+            style={{ minHeight: 44, width: 240, border: '1px solid var(--borda-campo)', borderRadius: 12, padding: '0 14px' }} />
           <Link className="btn" to="/reunioes"><Icone nome="mais" tamanho={18} />Agendar reunião</Link>
         </div>
       </header>
@@ -136,9 +136,9 @@ export default function Painel({ usuario }) {
         <section className="cartao" style={{ flexGrow: 3 }}>
           <h2>Precisa da sua atenção</h2>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: 16, alignItems: 'start' }}>
-            <ListaPendencias titulo="Reels" cor="var(--vermelho)" fundo="#FDF1F1" vazio="Nenhuma pendência de reels."
+            <ListaPendencias titulo="Reels" cor="var(--vermelho)" fundo="var(--aviso-vermelho)" vazio="Nenhuma pendência de reels."
               itens={reelsPend.map((a) => ({ id: a.id, nome: a.nome, info: `${a.reels_postados ?? 0}/${reelsDevidos(a)}`, destaque: `−${reelsFaltando(a)}` }))} />
-            <ListaPendencias titulo="Stories < 50%" cor="#C98200" fundo="#FFF6E5" vazio="Nenhuma pendência de stories."
+            <ListaPendencias titulo="Stories < 50%" cor="#C98200" fundo="var(--aviso-amarelo)" vazio="Nenhuma pendência de stories."
               itens={storiesBaixo.map((a) => ({ id: a.id, nome: a.nome, info: a.pendencia_stories || '' }))} />
           </div>
         </section>
@@ -188,7 +188,7 @@ export default function Painel({ usuario }) {
                   <td>
                     <label className="sr-only" htmlFor={'st' + a.id}>Stories de {a.nome}</label>
                     <select id={'st' + a.id} value={a.stories || ''} onChange={(e) => mudarStories(a.id, e.target.value)}
-                      style={{ minHeight: 36, borderRadius: 999, padding: '0 10px', fontWeight: 700, border: '1px solid #CFD0D4', ...CORES_PILL[STORIES_COR[a.stories] || 'cinza'] }}>
+                      style={{ minHeight: 36, borderRadius: 999, padding: '0 10px', fontWeight: 700, border: '1px solid var(--borda-campo)', ...CORES_PILL[STORIES_COR[a.stories] || 'cinza'] }}>
                       <option value="">Sem dado</option><option>100%</option><option>&gt;50%</option><option>&lt;50%</option>
                     </select>
                   </td>
@@ -206,7 +206,7 @@ export default function Painel({ usuario }) {
                   <td>
                     <label className="sr-only" htmlFor={'status' + a.id}>Status de {a.nome}</label>
                     <select id={'status' + a.id} value={a.status || ''} onChange={(e) => mudarStatus(a.id, e.target.value)}
-                      style={{ minHeight: 36, borderRadius: 999, padding: '0 10px', fontWeight: 700, border: '1px solid #CFD0D4', ...(STATUS[a.status] || {}) }}>
+                      style={{ minHeight: 36, borderRadius: 999, padding: '0 10px', fontWeight: 700, border: '1px solid var(--borda-campo)', ...(STATUS[a.status] || {}) }}>
                       {!STATUS[a.status] && <option value="">—</option>}
                       {Object.keys(STATUS).map((st) => <option key={st} value={st}>{st}</option>)}
                     </select>

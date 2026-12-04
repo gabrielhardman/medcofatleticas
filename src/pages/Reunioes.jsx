@@ -177,7 +177,7 @@ export default function Reunioes({ modo = 'futuras' }) {
             {msg && <p className="legenda" role="status">{msg}</p>}
           </form>
 
-          <section className="cartao" style={{ background: 'var(--grafite)', color: '#fff' }}>
+          <section className="cartao" style={{ background: 'var(--inverso-fundo)', color: 'var(--inverso-texto)' }}>
             <h2 style={{ fontSize: 18 }}>Regras automáticas</h2>
             <p style={{ margin: 0, fontSize: 14, lineHeight: 1.5 }}>6 meses e 3 meses antes do fim do contrato: reunião de balanço da parceria.</p>
             <p style={{ margin: 0, fontSize: 14, lineHeight: 1.5 }}>Sugestões aparecem até 100 dias antes e ficam como atrasadas por 60 dias.</p>

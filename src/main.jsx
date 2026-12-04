@@ -9,6 +9,9 @@ import Reunioes from './pages/Reunioes'
 import Atletica from './pages/Atletica'
 import Realizadas from './pages/Realizadas'
 import './theme.css'
+import { aplicarTema, temaSalvo } from './lib/tema'
+
+aplicarTema(temaSalvo()) // aplica antes de desenhar a tela, também no login
 
 function App() {
   const [sessao, setSessao] = useState(undefined)
@@ -24,7 +27,7 @@ function App() {
 
   return (
     <Routes>
-      <Route element={<Layout />}>
+      <Route element={<Layout usuario={sessao.user} />}>
         <Route index element={<Painel usuario={sessao.user} />} />
         <Route path="reunioes" element={<Reunioes modo="futuras" />} />
         <Route path="sugeridas" element={<Reunioes modo="sugeridas" />} />

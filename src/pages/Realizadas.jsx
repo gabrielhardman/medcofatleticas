@@ -70,7 +70,7 @@ export default function Realizadas() {
         <div>
           <label htmlFor="busca-r" className="sr-only">Buscar atlética</label>
           <input id="busca-r" type="search" placeholder="Buscar atlética…" value={busca} onChange={(e) => setBusca(e.target.value)}
-            style={{ minHeight: 44, width: 240, border: '1px solid #CFD0D4', borderRadius: 12, padding: '0 14px' }} />
+            style={{ minHeight: 44, width: 240, border: '1px solid var(--borda-campo)', borderRadius: 12, padding: '0 14px' }} />
         </div>
       </header>
 
@@ -103,7 +103,7 @@ export default function Realizadas() {
         <section className="cartao" key={mes} style={{ gap: 4 }}>
           <h2 style={{ marginBottom: 8 }}>{mes}</h2>
           {itens.map((r) => (
-            <article key={r.id} style={{ borderTop: '1px solid #F0F0F2', padding: '16px 0', display: 'flex', flexDirection: 'column', gap: 10 }}>
+            <article key={r.id} style={{ borderTop: '1px solid var(--linha)', padding: '16px 0', display: 'flex', flexDirection: 'column', gap: 10 }}>
               <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 12 }}>
                 <div className="data">{r.data ? fmtDataHora(r.data) : 'Sem data'}</div>
                 <Link to={`/atletica/${r.atletica_id}`} style={{ fontWeight: 700, fontSize: 16, flex: '1 1 200px' }}>
