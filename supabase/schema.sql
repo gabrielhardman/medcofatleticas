@@ -11,7 +11,6 @@ create table if not exists public.atleticas (
   estado           text,
   responsavel      text,
   telefone         text,
-  proximidade      text,
   tipo             text,                 -- Premium / Elite
   inicio_contrato  date,
   fim_contrato     date,

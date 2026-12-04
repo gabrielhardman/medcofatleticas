@@ -16,7 +16,6 @@ const CAMPOS = [
   { k: 'grupo_whatsapp', r: 'Grupo do WhatsApp (link de convite)' },
   { k: 'tipo', r: 'Plano', op: ['', 'Premium', 'Elite'] },
   { k: 'status', r: 'Status', op: ['', 'Concluído', 'Reunião marcada', 'Agendar reunião'] },
-  { k: 'proximidade', r: 'Proximidade' },
   { k: 'responsavel', r: 'Responsável' },
   { k: 'telefone', r: 'Telefone' },
   { k: 'inicio_contrato', r: 'Início do contrato', tipo: 'date' },
@@ -125,7 +124,6 @@ export default function Atletica() {
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 8 }}>
             {a.tipo && <Pill cor={a.tipo === 'Elite' ? 'roxo' : 'azul'}>{a.tipo}</Pill>}
             {a.status && <span className="pill" style={STATUS[a.status]}>{a.status}</span>}
-            {a.proximidade && <Pill>Proximidade: {a.proximidade}</Pill>}
           </div>
         </div>
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12 }}>
