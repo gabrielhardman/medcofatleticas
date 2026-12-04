@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import { useDados } from '../lib/useDados'
-import { STATUS, STORIES_COR, TIPOS, reelsDevidos, reelsFaltando, LIMITE_PENDENCIA_REELS, temPendenciaReels, arrobaInsta, fmtData, mesesParceria, tempoDesdeInicio, tempoParaFim, fmtDataHora, sugestoes } from '../lib/regras'
+import { CORES_PILL, STATUS, STORIES_COR, TIPOS, reelsDevidos, reelsFaltando, LIMITE_PENDENCIA_REELS, temPendenciaReels, arrobaInsta, fmtData, mesesParceria, tempoDesdeInicio, tempoParaFim, fmtDataHora, sugestoes } from '../lib/regras'
 import { Icone, Pill } from '../components/ui'
 import Calendario from '../components/Calendario'
 
@@ -186,10 +186,10 @@ export default function Painel({ usuario }) {
                     {a.reels_por_ano && <div style={{ marginTop: 4 }}><Pill cor="amarelo">Regra própria: {a.reels_por_ano}/ano</Pill></div>}
                   </td>
                   <td>
-                    <Pill cor={STORIES_COR[a.stories] || 'cinza'}>{a.stories || 'Sem dado'}</Pill>{' '}
-                    <label className="sr-only" htmlFor={'st' + a.id}>Alterar stories de {a.nome}</label>
-                    <select id={'st' + a.id} value={a.stories || ''} onChange={(e) => mudarStories(a.id, e.target.value)}>
-                      <option value="">—</option><option>100%</option><option>&gt;50%</option><option>&lt;50%</option>
+                    <label className="sr-only" htmlFor={'st' + a.id}>Stories de {a.nome}</label>
+                    <select id={'st' + a.id} value={a.stories || ''} onChange={(e) => mudarStories(a.id, e.target.value)}
+                      style={{ minHeight: 36, borderRadius: 999, padding: '0 10px', fontWeight: 700, border: '1px solid #CFD0D4', ...CORES_PILL[STORIES_COR[a.stories] || 'cinza'] }}>
+                      <option value="">Sem dado</option><option>100%</option><option>&gt;50%</option><option>&lt;50%</option>
                     </select>
                   </td>
                   <td><TempoCelula t={tempoDesdeInicio(a.inicio_contrato)} /></td>
