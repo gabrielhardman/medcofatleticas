@@ -22,6 +22,7 @@ create table if not exists public.atleticas (
   stories          text,                 -- '100%', '>50%', '<50%' ou vazio
   pendencia_reels  text,
   pendencia_stories text,
+  integrantes      text,                 -- um por linha: Nome - Cargo
   entregaveis      text,
   contrato_url     text,
   observacoes      text,

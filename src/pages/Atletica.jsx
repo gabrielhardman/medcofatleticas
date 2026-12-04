@@ -26,11 +26,21 @@ const CAMPOS = [
   { k: 'stories', r: 'Stories', op: ['', '100%', '>50%', '<50%'] },
   { k: 'pendencia_reels', r: 'Pendência de reels' },
   { k: 'pendencia_stories', r: 'Pendência de stories' },
+  { k: 'integrantes', r: 'Integrantes (um por linha: Nome - Cargo)', longo: true },
   { k: 'entregaveis', r: 'Entregáveis', longo: true },
   { k: 'observacoes', r: 'Observações / última reunião', longo: true },
 ]
 
 const DIA = 86400000
+
+// "Fulano de Tal - Presidente" ou "Fulano — Presidente" -> { nome, cargo }
+function lerIntegrantes(texto) {
+  if (!texto) return []
+  return texto.split('\n').map((l) => l.trim()).filter(Boolean).map((l) => {
+    const m = l.match(/^(.*?)\s+[-–—]\s+(.*)$/)
+    return m ? { nome: m[1], cargo: m[2] } : { nome: l, cargo: '' }
+  })
+}
 
 function Info({ r, children }) {
   return (
@@ -192,6 +202,25 @@ export default function Atletica() {
               </Info>
             </section>
           </div>
+
+          <section className="cartao">
+            <div className="topo">
+              <h2>Integrantes</h2>
+              <span className="legenda">{lerIntegrantes(a.integrantes).length} pessoa(s)</span>
+            </div>
+            {lerIntegrantes(a.integrantes).length === 0 ? (
+              <p className="legenda">Nenhum integrante cadastrado. Use "Editar ficha" para adicionar.</p>
+            ) : (
+              <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(240px, 1fr))', gap: 10 }}>
+                {lerIntegrantes(a.integrantes).map((p, i) => (
+                  <li key={i} style={{ background: 'var(--fundo)', borderRadius: 12, padding: '10px 14px', display: 'flex', flexDirection: 'column', gap: 2 }}>
+                    <strong style={{ fontSize: 15 }}>{p.nome}</strong>
+                    {p.cargo && <span className="legenda" style={{ fontSize: 13 }}>{p.cargo}</span>}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
 
           <div className="linha">
             <section className="cartao">
