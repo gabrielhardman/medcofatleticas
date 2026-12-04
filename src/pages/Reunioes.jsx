@@ -4,6 +4,7 @@ import { supabase } from '../lib/supabase'
 import { useDados } from '../lib/useDados'
 import { TIPOS, fmtData, fmtDataHora, fmtMes, sugestoes } from '../lib/regras'
 import { Pill } from '../components/ui'
+import EditarReuniao from '../components/EditarReuniao'
 
 const ABAS = ['todas', '6_meses', '3_meses', 'a_pedido', 'troca_gestao']
 
@@ -15,6 +16,7 @@ export default function Reunioes({ modo = 'futuras' }) {
   const [salvando, setSalvando] = useState(false)
   const [msg, setMsg] = useState('')
   const [params] = useSearchParams()
+  const [editId, setEditId] = useState(null)
 
   // Vindo da ficha de uma atlética (?atletica=ID), já deixa ela escolhida no formulário.
   useEffect(() => {
@@ -28,14 +30,21 @@ export default function Reunioes({ modo = 'futuras' }) {
   const meses = useMemo(() => {
     const lista = modo === 'futuras'
       ? reunioes
-          .filter((r) => r.status === 'agendada' && r.data && new Date(r.data) >= new Date(Date.now() - 86400000))
-          .map((r) => ({ ...r, quando: new Date(r.data), atletica: porId[r.atletica_id] }))
+          .filter((r) => r.status === 'agendada')
+          .map((r) => ({ ...r, quando: r.data ? new Date(r.data) : new Date(0), atletica: porId[r.atletica_id] }))
       : sugestoes(atleticas, reunioes).map((s) => ({ ...s, quando: s.alvo }))
     const filtrada = lista
       .filter((x) => aba === 'todas' || x.tipo === aba)
       .sort((a, b) => a.quando - b.quando)
     const grupos = {}
-    for (const x of filtrada) (grupos[x.atrasada ? 'Atrasadas' : fmtMes(x.quando)] ??= []).push(x)
+    const inicioHoje = new Date(); inicioHoje.setHours(0, 0, 0, 0)
+    for (const x of filtrada) {
+      let g = fmtMes(x.quando)
+      if (x.atrasada) g = 'Atrasadas'
+      else if (modo === 'futuras' && !x.data) g = 'Sem data'
+      else if (modo === 'futuras' && x.quando < inicioHoje) g = 'Já passaram – marcar como realizada?'
+      ;(grupos[g] ??= []).push(x)
+    }
     return Object.entries(grupos)
   }, [atleticas, reunioes, aba, modo])
 
@@ -59,6 +68,12 @@ export default function Reunioes({ modo = 'futuras' }) {
   async function excluir(x) {
     if (!window.confirm(`Excluir a reunião de ${x.atletica?.nome ?? ''} em ${fmtDataHora(x.data)}? Isso não pode ser desfeito.`)) return
     await supabase.from('reunioes').delete().eq('id', x.id)
+    recarregar()
+  }
+
+  async function desagendar(x) {
+    if (!window.confirm(`Desagendar a reunião de ${x.atletica?.nome ?? ''}? Se for de 6 ou 3 meses, ela volta para Sugeridas / atrasadas.`)) return
+    await supabase.from('reunioes').update({ status: 'cancelada' }).eq('id', x.id)
     recarregar()
   }
 
@@ -94,11 +109,11 @@ export default function Reunioes({ modo = 'futuras' }) {
           {meses.length === 0 && <div className="cartao"><p className="legenda">{modo === 'futuras' ? 'Nenhuma reunião marcada.' : 'Nenhuma reunião para agendar agora.'}</p></div>}
           {meses.map(([mes, itens]) => (
             <div className="cartao" key={mes} style={{ gap: 4 }}>
-              <h2 style={{ marginBottom: 8, color: mes === 'Atrasadas' ? 'var(--vermelho-escuro)' : undefined }}>{mes}</h2>
+              <h2 style={{ marginBottom: 8, color: mes === 'Atrasadas' || mes.startsWith('Já passaram') ? 'var(--vermelho-escuro)' : undefined }}>{mes}</h2>
               {itens.map((x) => (
                 <div className="item" key={(x.id ?? 's') + '-' + x.atletica_id + x.tipo}>
                   <div className={'data' + (x.sugestao ? (x.atrasada ? ' atrasada' : '') : ' marcada')}>
-                    {x.sugestao ? (x.atrasada ? 'Atrasada' : 'Sugerida') : fmtDataHora(x.data)}
+                    {x.sugestao ? (x.atrasada ? 'Atrasada' : 'Sugerida') : x.data ? fmtDataHora(x.data) : 'Sem data'}
                   </div>
                   <div style={{ flex: '1 1 220px' }}>
                     <strong><Link to={`/atletica/${x.atletica_id}`}>{x.atletica?.nome}</Link></strong>
@@ -111,8 +126,13 @@ export default function Reunioes({ modo = 'futuras' }) {
                     ? <button className="chip" onClick={() => preencher(x)}>Agendar</button>
                     : <>
                         <button className="chip" onClick={() => marcarRealizada(x.id)}>Marcar realizada</button>
+                        <button className="chip" onClick={() => setEditId(editId === x.id ? null : x.id)}>Editar</button>
+                        <button className="chip" onClick={() => desagendar(x)}>Desagendar</button>
                         <button className="chip" style={{ color: 'var(--vermelho-escuro)' }} onClick={() => excluir(x)}>Excluir</button>
                       </>}
+                  {editId === x.id && !x.sugestao && (
+                    <EditarReuniao reuniao={x} atleticas={atleticas} onPronto={(ok) => { setEditId(null); if (ok) recarregar() }} />
+                  )}
                 </div>
               ))}
             </div>

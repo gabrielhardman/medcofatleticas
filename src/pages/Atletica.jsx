@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import { STATUS, STORIES_COR, TIPOS, reelsDevidos, reelsFaltando, temPendenciaReels, fmtData, fmtDataHora } from '../lib/regras'
 import { Pill } from '../components/ui'
+import EditarReuniao from '../components/EditarReuniao'
 
 // Campos editáveis da ficha, na ordem em que aparecem no formulário.
 const CAMPOS = [
@@ -57,6 +58,8 @@ export default function Atletica() {
   const [form, setForm] = useState({})
   const [msg, setMsg] = useState('')
   const [erro, setErro] = useState('')
+  const [editId, setEditId] = useState(null)
+  const [todasAtleticas, setTodasAtleticas] = useState([])
 
   async function carregar() {
     const [x, r] = await Promise.all([
@@ -68,6 +71,7 @@ export default function Atletica() {
     setReunioes(r.data ?? [])
   }
   useEffect(() => { carregar() }, [id])
+  useEffect(() => { supabase.from('atleticas').select('id,nome').order('nome').then(({ data }) => setTodasAtleticas(data ?? [])) }, [])
 
   function abrirEdicao() {
     setForm(Object.fromEntries(CAMPOS.map((c) => [c.k, a[c.k] ?? ''])))
@@ -254,15 +258,21 @@ export default function Atletica() {
               {r.pauta && <p className="legenda">{r.pauta}</p>}
             </div>
             <Pill cor={r.status === 'realizada' ? 'verde' : r.status === 'cancelada' ? 'cinza' : 'azul'}>
-              {r.status === 'agendada' ? 'Agendada' : r.status === 'realizada' ? 'Realizada' : 'Cancelada'}
+              {r.status === 'agendada' ? 'Agendada' : r.status === 'realizada' ? 'Realizada' : 'Desagendada'}
             </Pill>
             {r.status === 'agendada' && (
               <>
                 <button className="chip" onClick={() => mudarStatusReuniao(r.id, 'realizada')}>Marcar realizada</button>
-                <button className="chip" onClick={() => mudarStatusReuniao(r.id, 'cancelada')}>Cancelar</button>
+                <button className="chip" onClick={() => mudarStatusReuniao(r.id, 'cancelada')}>Desagendar</button>
               </>
             )}
+            {r.status === 'realizada' && <button className="chip" onClick={() => mudarStatusReuniao(r.id, 'agendada')}>Não realizada</button>}
+            {r.status === 'cancelada' && <button className="chip" onClick={() => mudarStatusReuniao(r.id, 'agendada')}>Reagendar</button>}
+            <button className="chip" onClick={() => setEditId(editId === r.id ? null : r.id)}>Editar</button>
             <button className="chip" style={{ color: 'var(--vermelho-escuro)' }} onClick={() => excluirReuniao(r)}>Excluir</button>
+            {editId === r.id && (
+              <EditarReuniao reuniao={r} atleticas={todasAtleticas} onPronto={(ok) => { setEditId(null); if (ok) carregar() }} />
+            )}
           </div>
         ))}
       </section>

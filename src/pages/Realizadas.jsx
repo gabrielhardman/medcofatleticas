@@ -4,6 +4,7 @@ import { supabase } from '../lib/supabase'
 import { useDados } from '../lib/useDados'
 import { TIPOS, fmtDataHora, fmtMes } from '../lib/regras'
 import { Pill } from '../components/ui'
+import EditarReuniao from '../components/EditarReuniao'
 
 const ABAS = ['todas', 'apresentacao', 'a_pedido', '6_meses', '3_meses', 'troca_gestao']
 
@@ -13,6 +14,7 @@ export default function Realizadas() {
   const [busca, setBusca] = useState('')
   const [editando, setEditando] = useState(null) // id da reunião cujo resumo está sendo editado
   const [texto, setTexto] = useState('')
+  const [editId, setEditId] = useState(null) // edição completa
 
   const porId = Object.fromEntries(atleticas.map((a) => [a.id, a]))
 
@@ -41,6 +43,12 @@ export default function Realizadas() {
     const nome = porId[r.atletica_id]?.nome ?? 'esta atlética'
     if (!window.confirm(`Excluir a reunião de ${nome}${r.data ? ' em ' + fmtDataHora(r.data) : ''}? Isso não pode ser desfeito.`)) return
     await supabase.from('reunioes').delete().eq('id', r.id)
+    recarregar()
+  }
+
+  async function voltarNaoRealizada(r) {
+    if (!window.confirm('Voltar esta reunião para "não realizada"? Ela passa para Reuniões futuras.')) return
+    await supabase.from('reunioes').update({ status: 'agendada' }).eq('id', r.id)
     recarregar()
   }
 
@@ -117,13 +125,18 @@ export default function Realizadas() {
                   <p style={{ margin: 0, flex: '1 1 400px', lineHeight: 1.6, whiteSpace: 'pre-line', color: r.pauta ? 'inherit' : 'var(--texto-suave)' }}>
                     {r.pauta || 'Sem resumo.'}
                   </p>
-                  <div style={{ display: 'flex', gap: 8 }}>
+                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
                     <button className="chip" onClick={() => { setEditando(r.id); setTexto(r.pauta ?? '') }}>
                       {r.pauta ? 'Editar resumo' : 'Adicionar resumo'}
                     </button>
+                    <button className="chip" onClick={() => setEditId(editId === r.id ? null : r.id)}>Editar tudo</button>
+                    <button className="chip" onClick={() => voltarNaoRealizada(r)}>Não realizada</button>
                     <button className="chip" style={{ color: 'var(--vermelho-escuro)' }} onClick={() => excluir(r)}>Excluir</button>
                   </div>
                 </div>
+              )}
+              {editId === r.id && (
+                <EditarReuniao reuniao={r} atleticas={atleticas} onPronto={(ok) => { setEditId(null); if (ok) recarregar() }} />
               )}
             </article>
           ))}
