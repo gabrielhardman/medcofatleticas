@@ -3,6 +3,7 @@ import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import { aplicarTema, temaSalvo } from '../lib/tema'
 import { Icone } from './ui'
+import MenuNotificacoes from './MenuNotificacoes'
 
 export default function Layout({ usuario }) {
   const [tema, setTema] = useState(temaSalvo())
@@ -124,6 +125,8 @@ export default function Layout({ usuario }) {
             <Icone nome={tema === 'escuro' ? 'sol' : 'lua'} />
             {tema === 'escuro' ? 'Modo claro' : 'Modo noturno'}
           </button>
+
+          <MenuNotificacoes />
 
           <button className="sair" onClick={() => supabase.auth.signOut()}><Icone nome="sair" />Sair</button>
         </div>

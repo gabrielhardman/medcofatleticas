@@ -15,8 +15,10 @@ import Importar from './pages/Importar'
 import NovaAtletica from './pages/NovaAtletica'
 import './theme.css'
 import { aplicarTema, temaSalvo } from './lib/tema'
+import { registrarServiceWorker } from './lib/notificacoes'
 
 aplicarTema(temaSalvo()) // aplica antes de desenhar a tela, também no login
+registrarServiceWorker() // necessário para receber notificações
 
 // Quando aberto pelo ícone da tela inicial, o celular pode reabrir na última página visitada
 // (ou usar o endereço salvo na hora de instalar). Ao abrir o app, sempre começa no painel.

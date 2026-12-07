@@ -3,7 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import { useDados } from '../lib/useDados'
 import { TIPOS, fmtData, fmtDataHora, fmtMes, sugestoes } from '../lib/regras'
-import { Pill } from '../components/ui'
+import { Icone, Pill } from '../components/ui'
 import EditarReuniao from '../components/EditarReuniao'
 
 const ABAS = ['todas', 'apresentacao', '6_meses', '3_meses', 'a_pedido', 'troca_gestao']
@@ -77,6 +77,11 @@ export default function Reunioes({ modo = 'futuras' }) {
     recarregar()
   }
 
+  async function alternarSino(x) {
+    await supabase.from('reunioes').update({ notificar: x.notificar === false }).eq('id', x.id)
+    recarregar()
+  }
+
   async function marcarRealizada(id) {
     await supabase.from('reunioes').update({ status: 'realizada' }).eq('id', id)
     recarregar()
@@ -125,6 +130,13 @@ export default function Reunioes({ modo = 'futuras' }) {
                   {x.sugestao
                     ? <button className="chip" onClick={() => preencher(x)}>Agendar</button>
                     : <>
+                        <button className="chip" onClick={() => alternarSino(x)} aria-pressed={x.notificar !== false}
+                          aria-label={x.notificar !== false ? 'Notificações ligadas para esta reunião. Tocar para desligar' : 'Notificações desligadas para esta reunião. Tocar para ligar'}
+                          title={x.notificar !== false ? 'Notificação ligada' : 'Notificação desligada'}
+                          style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: 40, padding: 0,
+                            ...(x.notificar !== false ? { background: 'var(--vermelho-claro)', borderColor: 'var(--vermelho-claro)', color: 'var(--vermelho-escuro)' } : { color: 'var(--texto-suave)' }) }}>
+                          <Icone nome={x.notificar !== false ? 'sino' : 'sino-off'} tamanho={18} />
+                        </button>
                         <button className="chip" onClick={() => marcarRealizada(x.id)}>Marcar realizada</button>
                         <button className="chip" onClick={() => setEditId(editId === x.id ? null : x.id)}>Editar</button>
                         <button className="chip" onClick={() => desagendar(x)}>Desagendar</button>
