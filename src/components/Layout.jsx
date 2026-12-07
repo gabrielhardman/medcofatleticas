@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react'
-import { NavLink, Outlet } from 'react-router-dom'
+import { useEffect, useRef, useState } from 'react'
+import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import { aplicarTema, temaSalvo } from '../lib/tema'
 import { Icone } from './ui'
@@ -15,7 +15,22 @@ export default function Layout({ usuario }) {
   const [senha2, setSenha2] = useState('')
   const [msgSenha, setMsgSenha] = useState('')
 
+  const [aberto, setAberto] = useState(false)
+  const caixa = useRef(null)
+  const local = useLocation()
+
   useEffect(() => { aplicarTema(tema) }, [tema])
+  // fecha o menu ao trocar de página
+  useEffect(() => { setAberto(false) }, [local.pathname])
+  // fecha ao clicar fora ou apertar Esc
+  useEffect(() => {
+    if (!aberto) return
+    const fora = (e) => { if (caixa.current && !caixa.current.contains(e.target)) setAberto(false) }
+    const esc = (e) => { if (e.key === 'Escape') setAberto(false) }
+    document.addEventListener('pointerdown', fora)
+    document.addEventListener('keydown', esc)
+    return () => { document.removeEventListener('pointerdown', fora); document.removeEventListener('keydown', esc) }
+  }, [aberto])
   useEffect(() => { setNome(nomeAtual) }, [nomeAtual])
 
   async function salvarNome(e) {
@@ -41,8 +56,14 @@ export default function Layout({ usuario }) {
 
   return (
     <div className="app">
-      <aside className="menu">
-        <div className="marca"><img src="/medcof-icon.png" alt="" />medcof</div>
+      <header className="topo">
+        <Link to="/" className="marca"><img src="/medcof-icon.png" alt="" />medcof</Link>
+        <div className="menu-caixa" ref={caixa}>
+          <button className="menu-botao" onClick={() => setAberto(!aberto)} aria-expanded={aberto} aria-controls="menu-suspenso">
+            <Icone nome={aberto ? 'fechar' : 'menu'} />Menu
+          </button>
+          {aberto && (
+      <div className="menu" id="menu-suspenso">
         <nav aria-label="Menu principal">
           <NavLink to="/" end><Icone nome="painel" />Painel</NavLink>
           <NavLink to="/reunioes"><Icone nome="reunioes" />Reuniões futuras</NavLink>
@@ -106,7 +127,10 @@ export default function Layout({ usuario }) {
 
           <button className="sair" onClick={() => supabase.auth.signOut()}><Icone nome="sair" />Sair</button>
         </div>
-      </aside>
+      </div>
+          )}
+        </div>
+      </header>
       <main className="conteudo">
         <Outlet />
       </main>

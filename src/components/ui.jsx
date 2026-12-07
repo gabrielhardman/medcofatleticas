@@ -18,6 +18,8 @@ const caminhos = {
   estrela: <path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z" />,
   sair: <path d="M15 4h4v16h-4M10 16l-4-4 4-4M6 12h10" />,
   mais: <path d="M12 5v14M5 12h14" />,
+  menu: <path d="M4 7h16M4 12h16M4 17h16" />,
+  fechar: <path d="M6 6l12 12M18 6L6 18" />,
   cadeado: <><rect x="4" y="11" width="16" height="10" rx="2" /><path d="M8 11V7a4 4 0 0 1 8 0v4" /></>,
 }
 
