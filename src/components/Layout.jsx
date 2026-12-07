@@ -56,7 +56,7 @@ export default function Layout({ usuario }) {
 
   return (
     <div className="app">
-      <header className="topo">
+      <header className="cabecalho-site">
         <Link to="/" className="marca"><img src="/medcof-icon.png" alt="" />medcof</Link>
         <div className="menu-caixa" ref={caixa}>
           <button className="menu-botao" onClick={() => setAberto(!aberto)} aria-expanded={aberto} aria-controls="menu-suspenso">

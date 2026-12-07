@@ -82,13 +82,13 @@ input:focus, select:focus, textarea:focus, button:focus-visible, a:focus-visible
 /* ---------- layout com menu lateral ---------- */
 .app { min-height: 100vh; display: flex; flex-direction: column; }
 /* cabeçalho fixo com menu suspenso */
-.topo { position: sticky; top: 0; z-index: 50; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 10px 40px; min-height: 64px; box-sizing: border-box; background: var(--cartao); border-bottom: 1px solid var(--borda); }
+.cabecalho-site { position: sticky; top: 0; z-index: 1000; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 10px 40px; min-height: 64px; box-sizing: border-box; background: var(--cartao); border-bottom: 1px solid var(--borda); }
 .marca { display: flex; align-items: center; gap: 10px; font-family: var(--fonte-titulo); font-weight: 700; font-size: 22px; color: var(--grafite); text-decoration: none; }
 .marca img { width: 34px; height: 34px; border-radius: 9px; }
 .menu-caixa { position: relative; }
 .menu-botao { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--borda-campo); background: var(--cartao); color: var(--texto-forte); font-weight: 700; font-size: 15px; cursor: pointer; }
 .menu-botao:hover, .menu-botao[aria-expanded="true"] { background: var(--fundo); }
-.menu { position: absolute; top: calc(100% + 8px); right: 0; width: 300px; max-height: calc(100vh - 90px); overflow-y: auto; box-sizing: border-box; background: var(--cartao); border: 1px solid var(--borda); border-radius: var(--raio); box-shadow: 0 16px 40px rgba(0,0,0,.18); padding: 10px; display: flex; flex-direction: column; gap: 6px; animation: menu-abre .14s ease-out; }
+.menu { z-index: 1001; position: absolute; top: calc(100% + 8px); right: 0; width: 300px; max-height: calc(100vh - 90px); overflow-y: auto; box-sizing: border-box; background: var(--cartao); border: 1px solid var(--borda); border-radius: var(--raio); box-shadow: 0 16px 40px rgba(0,0,0,.18); padding: 10px; display: flex; flex-direction: column; gap: 6px; animation: menu-abre .14s ease-out; }
 @keyframes menu-abre { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
 .menu nav { display: flex; flex-direction: column; gap: 2px; }
 .menu a, .menu button.sair { display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 12px; border-radius: 10px; color: var(--texto-forte); text-decoration: none; font-weight: 600; font-size: 15px; background: none; border: none; text-align: left; width: 100%; box-sizing: border-box; }
@@ -98,7 +98,7 @@ input:focus, select:focus, textarea:focus, button:focus-visible, a:focus-visible
 .menu .sair { color: var(--texto-suave); cursor: pointer; }
 .menu .sair:hover { background: var(--fundo); }
 @media (max-width: 700px) {
-  .topo { padding: 8px 16px; min-height: 58px; }
+  .cabecalho-site { padding: 8px 16px; min-height: 58px; }
   .menu { position: fixed; top: 66px; left: 12px; right: 12px; width: auto; max-height: calc(100vh - 80px); }
 }
 .conteudo { flex: 1; width: 100%; max-width: 1200px; margin: 0 auto; box-sizing: border-box; min-width: 0; padding: 32px 40px 48px; display: flex; flex-direction: column; gap: 24px; }
