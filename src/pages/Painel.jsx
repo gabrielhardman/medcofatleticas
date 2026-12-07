@@ -80,7 +80,12 @@ export default function Painel({ usuario }) {
   const noBimestre = sug.filter((s) => s.alvo.getFullYear() === hoje.getFullYear() && Math.floor(s.alvo.getMonth() / 2) * 2 === mesIni)
   const nomeMes = (m) => new Date(2000, m, 1).toLocaleDateString('pt-BR', { month: 'long' })
   const rotuloBimestre = `${nomeMes(mesIni)} e ${nomeMes(mesIni + 1)}`
-  const proximas = reunioes.filter((r) => r.status === 'agendada' && r.data && new Date(r.data) >= hoje).slice(0, 4)
+  // Mostra desde o início de hoje: a reunião de hoje não some depois que o horário passa.
+  const inicioHoje = new Date(hoje.getFullYear(), hoje.getMonth(), hoje.getDate())
+  const proximas = reunioes
+    .filter((r) => r.status === 'agendada' && r.data && new Date(r.data) >= inicioHoje)
+    .sort((a, b) => new Date(a.data) - new Date(b.data))
+    .slice(0, 5)
   const porId = Object.fromEntries(atleticas.map((a) => [a.id, a]))
 
   const storiesBaixo = atleticas.filter((a) => a.stories === '<50%')
@@ -181,7 +186,10 @@ export default function Painel({ usuario }) {
             <div className="item" key={r.id}>
               <div className="data marcada">{fmtDataHora(r.data)}</div>
               <div style={{ flex: 1 }}><strong><Link to={`/atletica/${r.atletica_id}`}>{porId[r.atletica_id]?.nome}</Link></strong>
-                <p className="legenda">{TIPOS[r.tipo].rotulo}</p></div>
+                <p className="legenda">{TIPOS[r.tipo].rotulo}{new Date(r.data) < hoje ? ' · horário já passou' : ''}</p></div>
+              {new Date(r.data) < hoje && (
+                <button className="chip" onClick={async () => { await supabase.from('reunioes').update({ status: 'realizada' }).eq('id', r.id); recarregar() }}>Marcar realizada</button>
+              )}
             </div>
           ))}
           <Link to="/reunioes" style={{ fontWeight: 700 }}>Ver agenda completa</Link>
