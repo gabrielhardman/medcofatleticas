@@ -169,16 +169,6 @@ export default function Painel({ usuario }) {
       </section>
 
       <div className="linha">
-        <section className="cartao" style={{ flexGrow: 3 }}>
-          <h2>Precisa da sua atenção</h2>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: 16, alignItems: 'start' }}>
-            <ListaPendencias titulo="Reels" cor="var(--vermelho)" fundo="var(--aviso-vermelho)" vazio="Nenhuma pendência de reels."
-              itens={reelsPend.map((a) => ({ id: a.id, nome: a.nome, info: `${a.reels_postados ?? 0}/${reelsDevidos(a)}`, destaque: `−${reelsFaltando(a)}` }))} />
-            <ListaPendencias titulo="Stories < 50%" cor="#C98200" fundo="var(--aviso-amarelo)" vazio="Nenhuma pendência de stories."
-              itens={storiesBaixo.map((a) => ({ id: a.id, nome: a.nome, info: a.pendencia_stories || '' }))} />
-          </div>
-        </section>
-
         <section className="cartao" style={{ flexGrow: 2 }}>
           <h2>Próximas reuniões</h2>
           {proximas.length === 0 && <p className="legenda">Nenhuma reunião marcada.</p>}
@@ -194,6 +184,16 @@ export default function Painel({ usuario }) {
           ))}
           <Link to="/reunioes" style={{ fontWeight: 700 }}>Ver agenda completa</Link>
           <Calendario reunioes={reunioes} porId={porId} />
+        </section>
+
+        <section className="cartao" style={{ flexGrow: 3 }}>
+          <h2>Precisa da sua atenção</h2>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: 16, alignItems: 'start' }}>
+            <ListaPendencias titulo="Reels" cor="var(--vermelho)" fundo="var(--aviso-vermelho)" vazio="Nenhuma pendência de reels."
+              itens={reelsPend.map((a) => ({ id: a.id, nome: a.nome, info: `${a.reels_postados ?? 0}/${reelsDevidos(a)}`, destaque: `−${reelsFaltando(a)}` }))} />
+            <ListaPendencias titulo="Stories < 50%" cor="#C98200" fundo="var(--aviso-amarelo)" vazio="Nenhuma pendência de stories."
+              itens={storiesBaixo.map((a) => ({ id: a.id, nome: a.nome, info: a.pendencia_stories || '' }))} />
+          </div>
         </section>
       </div>
 
