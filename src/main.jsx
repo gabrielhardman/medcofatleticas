@@ -1,6 +1,6 @@
 import { StrictMode, useEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
+import { BrowserRouter, Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
 import { supabase } from './lib/supabase'
 import Layout from './components/Layout'
 import Login from './pages/Login'
@@ -18,6 +18,33 @@ import { aplicarTema, temaSalvo } from './lib/tema'
 
 aplicarTema(temaSalvo()) // aplica antes de desenhar a tela, também no login
 
+// Quando aberto pelo ícone da tela inicial, o celular pode reabrir na última página visitada
+// (ou usar o endereço salvo na hora de instalar). Ao abrir o app, sempre começa no painel.
+const ehAppInstalado =
+  window.matchMedia?.('(display-mode: standalone)').matches || window.navigator.standalone === true
+
+function useComecarNoPainel(logado) {
+  const navigate = useNavigate()
+  const { pathname } = useLocation()
+  useEffect(() => {
+    if (!logado || !ehAppInstalado) return
+    let jaAbriu = false
+    try { jaAbriu = sessionStorage.getItem('app-aberto') === '1'; sessionStorage.setItem('app-aberto', '1') } catch { /* sem storage */ }
+    if (!jaAbriu && pathname !== '/') navigate('/', { replace: true })
+  }, [logado]) // eslint-disable-line react-hooks/exhaustive-deps
+}
+
+function voltarAoPainelAoRetomar(navigate) {
+  // App reaberto depois de ficar em segundo plano por muito tempo também volta ao painel
+  let saiuEm = 0
+  const aoMudar = () => {
+    if (document.visibilityState === 'hidden') saiuEm = Date.now()
+    else if (saiuEm && Date.now() - saiuEm > 30 * 60 * 1000 && window.location.pathname !== '/') navigate('/', { replace: true })
+  }
+  document.addEventListener('visibilitychange', aoMudar)
+  return () => document.removeEventListener('visibilitychange', aoMudar)
+}
+
 function App() {
   const [sessao, setSessao] = useState(undefined)
 
@@ -26,6 +53,10 @@ function App() {
     const { data } = supabase.auth.onAuthStateChange((_e, s) => setSessao(s))
     return () => data.subscription.unsubscribe()
   }, [])
+
+  const navigate = useNavigate()
+  useComecarNoPainel(!!sessao)
+  useEffect(() => (ehAppInstalado ? voltarAoPainelAoRetomar(navigate) : undefined), [navigate])
 
   if (sessao === undefined) return null
   if (!sessao) return <Login />
