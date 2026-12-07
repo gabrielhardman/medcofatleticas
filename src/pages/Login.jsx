@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { supabase } from '../lib/supabase'
+import { definirLembrar, lembrarDeMim, supabase } from '../lib/supabase'
 import { Icone } from '../components/ui'
 
 export default function Login() {
@@ -10,12 +10,14 @@ export default function Login() {
   const [erro, setErro] = useState('')
   const [aviso, setAviso] = useState('')
   const [enviando, setEnviando] = useState(false)
+  const [lembrar, setLembrar] = useState(lembrarDeMim())
 
   async function enviar(e) {
     e.preventDefault()
     setEnviando(true)
     setErro('')
     setAviso('')
+    definirLembrar(lembrar)
     if (modo === 'entrar') {
       const { error } = await supabase.auth.signInWithPassword({ email, password: senha })
       if (error) setErro(/confirm/i.test(error.message) ? 'Confirme seu e-mail pelo link que enviamos antes de entrar.' : 'E-mail ou senha incorretos.')
@@ -69,6 +71,10 @@ export default function Login() {
             <label htmlFor="senha">Senha{modo === 'criar' ? ' (mínimo 6 caracteres)' : ''}</label>
             <input id="senha" type="password" autoComplete={modo === 'entrar' ? 'current-password' : 'new-password'} required value={senha} onChange={(e) => setSenha(e.target.value)} />
           </div>
+          <label style={{ display: 'flex', alignItems: 'center', gap: 10, minHeight: 44, fontSize: 15, cursor: 'pointer' }}>
+            <input type="checkbox" checked={lembrar} onChange={(e) => setLembrar(e.target.checked)} style={{ width: 20, height: 20, accentColor: '#D03B43' }} />
+            Lembrar de mim
+          </label>
           {erro && <p className="erro" role="alert">{erro}</p>}
           {aviso && <p role="status" style={{ margin: 0, padding: '10px 14px', borderRadius: 12, background: 'var(--verde-fundo)', color: 'var(--verde-texto)', fontWeight: 600 }}>{aviso}</p>}
           <button className="btn" style={{ minHeight: 52 }} disabled={enviando}>
