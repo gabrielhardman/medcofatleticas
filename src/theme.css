@@ -101,7 +101,6 @@ input:focus, select:focus, textarea:focus, button:focus-visible, a:focus-visible
   .cabecalho-site { padding: 8px 16px; min-height: 58px; }
   .menu { position: fixed; top: 66px; left: 12px; right: 12px; width: auto; max-height: calc(100vh - 80px); }
 }
-.topo { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px; }
 .conteudo { flex: 1; width: 100%; max-width: 1200px; margin: 0 auto; box-sizing: border-box; min-width: 0; padding: 32px 40px 48px; display: flex; flex-direction: column; gap: 24px; }
 .topo { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px; }
 @media (max-width: 700px) { .conteudo { padding: 20px 16px 40px; } }
