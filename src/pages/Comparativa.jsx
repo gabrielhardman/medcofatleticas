@@ -3,6 +3,13 @@ import { supabase } from '../lib/supabase'
 import { STORIES_COR, TIPOS, fmtData, mesesParceria, reelsDevidos, semanasParceria, tempoDesdeInicio, tempoParaFim } from '../lib/regras'
 import { Numero, Pill } from '../components/ui'
 
+// Status próprio da análise comparativa (não mexe no status do painel)
+const STATUS_COMP = {
+  'Completo': { background: 'var(--verde-fundo)', color: 'var(--verde-texto)', borderColor: '#9FD3AE' },
+  'Alerta': { background: 'var(--amarelo-fundo)', color: 'var(--amarelo-texto)', borderColor: '#EBC777' },
+  'Entrar em contato': { background: 'var(--vermelho-claro)', color: 'var(--vermelho-escuro)', borderColor: '#E9A6AA' },
+}
+
 // Análise comparativa 2026/2 — primeira versão: mesmas colunas do painel, só com as
 // informações fixas das atléticas. As colunas de comparação ainda serão definidas.
 function Tempo({ t }) {
@@ -41,12 +48,19 @@ export default function Comparativa() {
   const [stSN, setStSN] = useState({}) // atletica_id -> stories em Setembro–Novembro
   const [reunioes, setReunioes] = useState({}) // atletica_id -> reuniões realizadas entre os dois relatórios
   const [erro, setErro] = useState('')
+
+  async function mudarStatus(id, valor) {
+    const v = valor || null
+    setAtleticas((l) => l.map((a) => (a.id === id ? { ...a, status_comparativa: v } : a)))
+    const { error } = await supabase.from('atleticas').update({ status_comparativa: v }).eq('id', id)
+    if (error) setErro(error.message)
+  }
   const [carregando, setCarregando] = useState(true)
 
   useEffect(() => {
     (async () => {
       const [at, av, re] = await Promise.all([
-        supabase.from('atleticas').select('id,numero,nome,cidade,estado,inicio_contrato,fim_contrato,reels_por_ano,reels_postados').order('numero'),
+        supabase.from('atleticas').select('id,numero,nome,cidade,estado,inicio_contrato,fim_contrato,reels_por_ano,reels_postados,status_comparativa').order('numero'),
         supabase.from('avaliacoes').select('periodo,atletica_id,geral_realizados,resultado,stories'),
         // Reuniões realizadas de 22/09 (reunião da Zumbizeira) até o 2º relatório (14/12)
         supabase.from('reunioes').select('atletica_id,tipo,data,pauta').eq('status', 'realizada')
@@ -104,7 +118,7 @@ export default function Comparativa() {
       <section className="cartao">
         <div className="topo">
           <h2>Atléticas ({atleticas.length})</h2>
-          <span className="legenda">Reels em Agosto: total do relatório Junho–Agosto. Reels total: total postado hoje (painel). Reels período: total − agosto. Reels pelo contrato: meta de hoje, igual ao painel. Status ainda em branco.</span>
+          <span className="legenda">Reels em Agosto: total do relatório Junho–Agosto. Reels total: total postado hoje (painel). Reels período: total − agosto. Reels pelo contrato: meta de hoje, igual ao painel. Status: escolha manual, só desta análise.</span>
         </div>
         <div className="tabela-box">
           <table style={{ minWidth: 2000 }}>
@@ -164,7 +178,14 @@ export default function Comparativa() {
                         </div>
                       )}
                     </td>
-                    <td><Vazio /></td>
+                    <td style={{ verticalAlign: 'top' }}>
+                      <label className="sr-only" htmlFor={'stc' + a.id}>Status de {a.nome}</label>
+                      <select id={'stc' + a.id} value={a.status_comparativa || ''} onChange={(e) => mudarStatus(a.id, e.target.value)}
+                        style={{ minHeight: 36, borderRadius: 999, padding: '0 10px', fontWeight: 700, border: '1px solid var(--borda-campo)', ...(STATUS_COMP[a.status_comparativa] || {}) }}>
+                        <option value="">—</option>
+                        {Object.keys(STATUS_COMP).map((st) => <option key={st} value={st}>{st}</option>)}
+                      </select>
+                    </td>
                   </tr>
                 )
               })}
