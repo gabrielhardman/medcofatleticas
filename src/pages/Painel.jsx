@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import { useDados } from '../lib/useDados'
 import { CORES_PILL, STATUS, STORIES_COR, TIPOS, reelsDevidos, reelsFaltando, LIMITE_PENDENCIA_REELS, temPendenciaReels, arrobaInsta, fmtData, mesesParceria, tempoDesdeInicio, tempoParaFim, semanasParceria, fmtDataHora, sugestoes } from '../lib/regras'
-import { BotaoWhats, Icone, Numero, Pill } from '../components/ui'
+import { Icone, Numero, Pill } from '../components/ui'
 import Calendario from '../components/Calendario'
 
 const FILTROS = [
@@ -208,7 +208,7 @@ export default function Painel({ usuario }) {
         </div>
         <div className="tabela-box">
           <table>
-            <thead><tr><th>Atlética</th><th>Grupo</th><th>Cidade</th><th>Reels</th><th>Stories</th><th>Quantidade de semanas</th><th>Tempo desde o início</th><th>Tempo para o fim</th><th>Contrato</th><th>Status</th></tr></thead>
+            <thead><tr><th>Atlética</th><th>Reels</th><th>Stories</th><th>Quantidade de semanas</th><th>Tempo desde o início</th><th>Tempo para o fim</th><th>Contrato</th><th>Cidade</th><th>Status</th></tr></thead>
             <tbody>
               {linhas.map((a) => (
                 <tr key={a.id}>
@@ -229,8 +229,6 @@ export default function Painel({ usuario }) {
                       </div>
                     </div>
                   </td>
-                  <td style={{ textAlign: 'center' }}><BotaoWhats url={a.grupo_whatsapp} nome={a.nome} /></td>
-                  <td>{a.cidade ? `${a.cidade}/${a.estado}` : '—'}</td>
                   <td>
                     <ReelsCelula a={a} onSalvar={(v) => mudarReels(a.id, v)} />
                     {a.reels_por_ano && <div style={{ marginTop: 4 }}><Pill cor="amarelo">Regra própria: {a.reels_por_ano}/ano</Pill></div>}
@@ -256,6 +254,7 @@ export default function Painel({ usuario }) {
                       </>
                     ) : '—'}
                   </td>
+                  <td>{a.cidade ? `${a.cidade}/${a.estado}` : '—'}</td>
                   <td>
                     <label className="sr-only" htmlFor={'status' + a.id}>Status de {a.nome}</label>
                     <select id={'status' + a.id} value={a.status || ''} onChange={(e) => mudarStatus(a.id, e.target.value)}
