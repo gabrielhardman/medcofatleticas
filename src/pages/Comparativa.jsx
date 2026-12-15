@@ -20,16 +20,28 @@ function Tempo({ t }) {
 const Vazio = () => <span className="legenda">—</span>
 
 const RESULTADO_COR = { 'Cumpriu': 'verde', 'Cumpriu parcialmente': 'amarelo', 'Não cumpriu': 'vermelho', 'Nova': 'azul' }
-function Resultado({ r, tem }) {
+// Hierarquia das categorias (maior = melhor), usada para a seta de evolução
+const NIVEL_RESULTADO = { 'Não cumpriu': 1, 'Cumpriu parcialmente': 2, 'Cumpriu': 3 }
+const NIVEL_STORIES = { 'Ruim': 1, 'Irregular': 2, 'Boa': 3, 'Muito boa': 4 }
+// Seta comparando o 2º relatório com o 1º; sem seta se algum dos dois não tiver categoria comparável
+function Seta({ antes, depois, niveis }) {
+  const a = niveis[antes], d = niveis[depois]
+  if (!a || !d) return null
+  const [emoji, txt] = d > a ? ['⬆️', 'melhorou'] : d < a ? ['⬇️', 'piorou'] : ['➡️', 'manteve-se']
+  return <span title={txt} aria-label={txt} style={{ fontSize: 16 }}>{emoji}</span>
+}
+const Linha = ({ children }) => <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, whiteSpace: 'nowrap' }}>{children}</span>
+
+function Resultado({ r, tem, antes }) {
   if (!tem) return <span className="legenda" style={{ fontSize: 13 }}>não estava</span>
   if (!r) return <Vazio />
-  return <Pill cor={RESULTADO_COR[r] || 'cinza'}>{r}</Pill>
+  return <Linha><Pill cor={RESULTADO_COR[r] || 'cinza'}>{r}</Pill>{antes !== undefined && <Seta antes={antes} depois={r} niveis={NIVEL_RESULTADO} />}</Linha>
 }
 
-function Stories({ v, tem }) {
+function Stories({ v, tem, antes }) {
   if (!tem) return <span className="legenda" style={{ fontSize: 13 }}>não estava</span>
   if (!v) return <span className="legenda" style={{ fontSize: 13 }}>Sem avaliação</span>
-  return <Pill cor={STORIES_COR[v] || 'cinza'}>{v}</Pill>
+  return <Linha><Pill cor={STORIES_COR[v] || 'cinza'}>{v}</Pill>{antes !== undefined && <Seta antes={antes} depois={v} niveis={NIVEL_STORIES} />}</Linha>
 }
 
 // Reels postados num relatório. Atlética fora do relatório aparece como "não estava".
@@ -151,9 +163,9 @@ export default function Comparativa() {
                       {a.reels_por_ano && <div style={{ marginTop: 4 }}><Pill cor="amarelo">Regra própria: {a.reels_por_ano}/ano</Pill></div>}
                     </td>
                     <td><Resultado r={resJA[a.id]} tem={a.id in resJA} /></td>
-                    <td><Resultado r={resSN[a.id]} tem={a.id in resSN} /></td>
+                    <td><Resultado r={resSN[a.id]} tem={a.id in resSN} antes={resJA[a.id] ?? null} /></td>
                     <td><Stories v={stJA[a.id]} tem={a.id in stJA} /></td>
-                    <td><Stories v={stSN[a.id]} tem={a.id in stSN} /></td>
+                    <td><Stories v={stSN[a.id]} tem={a.id in stSN} antes={stJA[a.id] ?? null} /></td>
                     <td style={{ fontSize: 13, color: 'var(--texto-suave)', lineHeight: 1.5, whiteSpace: 'nowrap' }}>
                       {a.inicio_contrato || a.fim_contrato ? (
                         <>
