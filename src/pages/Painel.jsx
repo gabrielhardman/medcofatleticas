@@ -2,13 +2,13 @@ import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import { useDados } from '../lib/useDados'
-import { CORES_PILL, STATUS, STORIES_COR, TIPOS, reelsDevidos, reelsFaltando, LIMITE_PENDENCIA_REELS, temPendenciaReels, arrobaInsta, fmtData, mesesParceria, tempoDesdeInicio, tempoParaFim, semanasParceria, fmtDataHora, sugestoes } from '../lib/regras'
+import { CORES_PILL, STATUS, STORIES_COR, STORIES_OPCOES, TIPOS, reelsDevidos, reelsFaltando, LIMITE_PENDENCIA_REELS, temPendenciaReels, arrobaInsta, fmtData, mesesParceria, tempoDesdeInicio, tempoParaFim, semanasParceria, fmtDataHora, sugestoes } from '../lib/regras'
 import { Icone, Numero, Pill } from '../components/ui'
 import Calendario from '../components/Calendario'
 
 const FILTROS = [
   { id: 'todas', rotulo: 'Todas' },
-  { id: 'stories', rotulo: 'Stories < 50%' },
+  { id: 'stories', rotulo: 'Stories ruins' },
   { id: 'reels', rotulo: 'Reels com pendência' },
 ]
 
@@ -88,7 +88,7 @@ export default function Painel({ usuario }) {
     .slice(0, 5)
   const porId = Object.fromEntries(atleticas.map((a) => [a.id, a]))
 
-  const storiesBaixo = atleticas.filter((a) => a.stories === '<50%')
+  const storiesBaixo = atleticas.filter((a) => a.stories === 'Ruim')
   const reelsPend = atleticas.filter(temPendenciaReels).sort((x, y) => reelsFaltando(y) - reelsFaltando(x))
 
   let linhas = atleticas
@@ -159,8 +159,8 @@ export default function Painel({ usuario }) {
 
       <section className="kpis" aria-label="Resumo">
         <div className="kpi"><span className="legenda">Atléticas parceiras</span><strong>{atleticas.length}</strong></div>
-        <div className="kpi"><span className="legenda">Stories abaixo de 50%</span><strong className="alerta">{storiesBaixo.length}</strong>
-          <span className="legenda">{atleticas.filter((a) => a.stories === '100%').length} em 100%</span></div>
+        <div className="kpi"><span className="legenda">Stories ruins</span><strong className="alerta">{storiesBaixo.length}</strong>
+          <span className="legenda">{atleticas.filter((a) => a.stories === 'Irregular').length} irregulares · {atleticas.filter((a) => !a.stories).length} sem avaliação</span></div>
         <div className="kpi"><span className="legenda">Reels com pendência</span><strong className="alerta">{reelsPend.length}</strong>
           <span className="legenda">faltando 3 ou mais reels</span></div>
         <Link to="/sugeridas" className="kpi" style={{ textDecoration: 'none', color: 'inherit' }}>
@@ -191,7 +191,7 @@ export default function Painel({ usuario }) {
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: 16, alignItems: 'start' }}>
             <ListaPendencias titulo="Reels" cor="var(--vermelho)" fundo="var(--aviso-vermelho)" vazio="Nenhuma pendência de reels."
               itens={reelsPend.map((a) => ({ id: a.id, nome: a.nome, info: `${a.reels_postados ?? 0}/${reelsDevidos(a)}`, destaque: `−${reelsFaltando(a)}` }))} />
-            <ListaPendencias titulo="Stories < 50%" cor="#C98200" fundo="var(--aviso-amarelo)" vazio="Nenhuma pendência de stories."
+            <ListaPendencias titulo="Stories ruins" cor="#C98200" fundo="var(--aviso-amarelo)" vazio="Nenhuma pendência de stories."
               itens={storiesBaixo.map((a) => ({ id: a.id, nome: a.nome, info: a.pendencia_stories || '' }))} />
           </div>
         </section>
@@ -237,7 +237,7 @@ export default function Painel({ usuario }) {
                     <label className="sr-only" htmlFor={'st' + a.id}>Stories de {a.nome}</label>
                     <select id={'st' + a.id} value={a.stories || ''} onChange={(e) => mudarStories(a.id, e.target.value)}
                       style={{ minHeight: 36, borderRadius: 999, padding: '0 10px', fontWeight: 700, border: '1px solid var(--borda-campo)', ...CORES_PILL[STORIES_COR[a.stories] || 'cinza'] }}>
-                      <option value="">Sem dado</option><option>100%</option><option>&gt;50%</option><option>&lt;50%</option>
+                      <option value="">Sem avaliação</option>{STORIES_OPCOES.map((o) => <option key={o}>{o}</option>)}
                     </select>
                   </td>
                   <td style={{ textAlign: 'center', fontWeight: 700, fontSize: 15 }}>

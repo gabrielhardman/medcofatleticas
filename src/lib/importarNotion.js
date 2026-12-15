@@ -87,7 +87,7 @@ export function linhaParaAtletica(r, i) {
     inicio_contrato: dataBR(pega(r, 'início do contrato', 'inicio do contrato', 'início')),
     fim_contrato: dataBR(pega(r, 'final do contrato', 'fim do contrato', 'final')),
     reels_postados: reels ? Number(reels[1]) : null,
-    stories: ['100%', '>50%', '<50%'].includes(stories) ? stories : null,
+    stories: ['Muito boa', 'Boa', 'Irregular', 'Ruim'].includes(stories) ? stories : null, // avaliação nova; o resto começa em branco
     entregaveis: pega(r, 'entregáveis', 'entregaveis') || null,
     contrato_url: pega(r, 'contrato') || null,
     pendencias: null, // começa em branco: é o campo de pendências

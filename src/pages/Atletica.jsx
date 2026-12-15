@@ -24,7 +24,7 @@ const CAMPOS = [
   { k: 'reels_postados', r: 'Reels postados', tipo: 'number' },
   { k: 'reels_por_ano', r: 'Regra própria de reels (por ano)', tipo: 'number' },
   { k: 'reels_obs', r: 'Obs. sobre reels' },
-  { k: 'stories', r: 'Stories', op: ['', '100%', '>50%', '<50%'] },
+  { k: 'stories', r: 'Stories', op: ['', 'Muito boa', 'Boa', 'Irregular', 'Ruim'] },
   { k: 'pendencia_stories', r: 'Pendência de stories' },
   { k: 'integrantes', r: 'Integrantes (um por linha: Nome - Cargo)', longo: true },
   { k: 'entregaveis', r: 'Entregáveis', longo: true },
@@ -194,7 +194,7 @@ export default function Atletica() {
               </div>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                 <span style={{ fontWeight: 600 }}>Stories</span>
-                <Pill cor={STORIES_COR[a.stories] || 'cinza'}>{a.stories || 'Sem dado'}</Pill>
+                <Pill cor={STORIES_COR[a.stories] || 'cinza'}>{a.stories || 'Sem avaliação'}</Pill>
               </div>
               {a.reels_por_ano && (
                 <div className="aviso amarelo"><span className="ponto" />

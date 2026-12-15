@@ -17,7 +17,9 @@ export const CORES_PILL = {
   cinza: { background: '#EEEEF0', color: '#4A4C52' },
 }
 
-export const STORIES_COR = { '100%': 'verde', '>50%': 'amarelo', '<50%': 'vermelho' }
+// Avaliação dos stories e suas cores.
+export const STORIES_OPCOES = ['Muito boa', 'Boa', 'Irregular', 'Ruim']
+export const STORIES_COR = { 'Muito boa': 'verde', 'Boa': 'azul', 'Irregular': 'amarelo', 'Ruim': 'vermelho' }
 
 // Por quantos dias depois da data prevista a sugestão continua aparecendo.
 const JANELA_ATRASO_DIAS = 60
