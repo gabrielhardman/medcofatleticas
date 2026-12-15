@@ -116,18 +116,18 @@ const hojeSemHora = () => { const h = new Date(); return new Date(h.getFullYear(
 const dataLocal = (iso) => { const [a, m, d] = iso.split('-').map(Number); return new Date(a, m - 1, d) }
 
 // Tempo desde o início do contrato até hoje.
-export function tempoDesdeInicio(inicio) {
+export function tempoDesdeInicio(inicio, ref) {
   if (!inicio) return null
-  const hoje = hojeSemHora(), ini = dataLocal(inicio)
+  const hoje = ref ? dataLocal(ref) : hojeSemHora(), ini = dataLocal(inicio)
   if (ini > hoje) return { texto: `Começa em ${textoMesesDias(mesesDias(hoje, ini))}`, futuro: true }
   const md = mesesDias(ini, hoje)
   return { ...md, texto: textoMesesDias(md) }
 }
 
 // Tempo de hoje até o fim do contrato.
-export function tempoParaFim(fim) {
+export function tempoParaFim(fim, ref) {
   if (!fim) return null
-  const hoje = hojeSemHora(), f = dataLocal(fim)
+  const hoje = ref ? dataLocal(ref) : hojeSemHora(), f = dataLocal(fim)
   if (f < hoje) return { texto: `Encerrado há ${textoMesesDias(mesesDias(f, hoje))}`, encerrado: true }
   const md = mesesDias(hoje, f)
   return { ...md, texto: textoMesesDias(md) }
@@ -172,9 +172,9 @@ export function reelsFaltando(a) {
 export const temPendenciaReels = (a) => reelsFaltando(a) >= LIMITE_PENDENCIA_REELS
 
 // Semanas completas de parceria, do início do contrato até hoje (ou até o fim, se já acabou). Sempre para baixo.
-export function semanasParceria(a) {
+export function semanasParceria(a, ref) {
   if (!a.inicio_contrato) return null
-  const hoje = hojeSemHora()
+  const hoje = ref ? dataLocal(ref) : hojeSemHora()
   const ini = dataLocal(a.inicio_contrato)
   if (ini > hoje) return 0
   const ate = a.fim_contrato && dataLocal(a.fim_contrato) < hoje ? dataLocal(a.fim_contrato) : hoje

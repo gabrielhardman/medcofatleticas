@@ -67,6 +67,7 @@ export default function Layout({ usuario }) {
       <div className="menu" id="menu-suspenso">
         <nav aria-label="Menu principal">
           <NavLink to="/" end><Icone nome="painel" />Painel</NavLink>
+          <NavLink to="/avaliacao-junho-agosto"><Icone nome="check" />Avaliação Junho–Agosto</NavLink>
           <NavLink to="/reunioes"><Icone nome="reunioes" />Reuniões futuras</NavLink>
           <NavLink to="/sugeridas"><Icone nome="alerta" />Reuniões sugeridas</NavLink>
           <NavLink to="/realizadas"><Icone nome="check" />Reuniões realizadas</NavLink>

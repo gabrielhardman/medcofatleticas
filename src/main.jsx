@@ -13,6 +13,7 @@ import Manual from './pages/Manual'
 import Links from './pages/Links'
 import Importar from './pages/Importar'
 import NovaAtletica from './pages/NovaAtletica'
+import Avaliacao from './pages/Avaliacao'
 import './theme.css'
 import { aplicarTema, temaSalvo } from './lib/tema'
 import { registrarServiceWorker } from './lib/notificacoes'
@@ -76,6 +77,7 @@ function App() {
         <Route path="links" element={<Links />} />
         <Route path="importar" element={<Importar />} />
         <Route path="nova" element={<NovaAtletica />} />
+        <Route path="avaliacao-junho-agosto" element={<Avaliacao />} />
         <Route path="*" element={<Navigate to="/" />} />
       </Route>
     </Routes>
