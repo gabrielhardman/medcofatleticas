@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { supabase } from '../lib/supabase'
-import { fmtData, mesesParceria, semanasParceria, tempoDesdeInicio, tempoParaFim } from '../lib/regras'
+import { fmtData, mesesParceria, reelsDevidos, semanasParceria, tempoDesdeInicio, tempoParaFim } from '../lib/regras'
 import { Numero } from '../components/ui'
 
 // Análise comparativa 2026/2 — primeira versão: mesmas colunas do painel, só com as
@@ -29,7 +29,7 @@ export default function Comparativa() {
   useEffect(() => {
     (async () => {
       const [at, av] = await Promise.all([
-        supabase.from('atleticas').select('id,numero,nome,cidade,estado,inicio_contrato,fim_contrato').order('numero'),
+        supabase.from('atleticas').select('id,numero,nome,cidade,estado,inicio_contrato,fim_contrato,reels_por_ano').order('numero'),
         supabase.from('avaliacoes').select('periodo,atletica_id,geral_realizados'),
       ])
       const mapa = (p) => Object.fromEntries((av.data ?? []).filter((r) => r.periodo === p).map((r) => [r.atletica_id, r.geral_realizados]))
@@ -57,11 +57,11 @@ export default function Comparativa() {
       <section className="cartao">
         <div className="topo">
           <h2>Atléticas ({atleticas.length})</h2>
-          <span className="legenda">Reels: total postado no contrato, segundo cada relatório. Resultado, Stories e Status ainda em branco.</span>
+          <span className="legenda">Reels em Agosto/Novembro: total postado, segundo cada relatório. Reels pelo contrato: meta de hoje, igual ao painel. Resultado, Stories e Status ainda em branco.</span>
         </div>
         <div className="tabela-box">
           <table>
-            <thead><tr><th>Atlética</th><th>Reels em Agosto</th><th>Reels em Novembro</th><th>Resultado</th><th>Stories</th><th>Quantidade de semanas</th><th>Tempo desde o início</th><th>Tempo para o fim</th><th>Contrato</th><th>Cidade</th><th>Status</th></tr></thead>
+            <thead><tr><th>Atlética</th><th>Reels em Agosto</th><th>Reels em Novembro</th><th>Reels pelo contrato</th><th>Resultado</th><th>Stories</th><th>Quantidade de semanas</th><th>Tempo desde o início</th><th>Tempo para o fim</th><th>Contrato</th><th>Cidade</th><th>Status</th></tr></thead>
             <tbody>
               {atleticas.map((a) => {
                 const sem = semanasParceria(a)
@@ -76,6 +76,10 @@ export default function Comparativa() {
                     </td>
                     <td style={{ textAlign: 'center' }}><Reels n={ago[a.id]} temRelatorio={a.id in ago} /></td>
                     <td style={{ textAlign: 'center' }}><Reels n={nov[a.id]} temRelatorio={a.id in nov} /></td>
+                    <td style={{ textAlign: 'center' }}>
+                      {(() => { const d = reelsDevidos(a); return d === null ? <Vazio /> : <strong style={{ fontSize: 16 }}>{d}</strong> })()}
+                      {a.reels_por_ano && <div className="legenda" style={{ fontSize: 12 }}>regra: {a.reels_por_ano}/ano</div>}
+                    </td>
                     <td><Vazio /></td>
                     <td><Vazio /></td>
                     <td style={{ textAlign: 'center', fontWeight: 700, fontSize: 15 }}>{sem === null ? '—' : `${sem} ${sem === 1 ? 'semana' : 'semanas'}`}</td>
