@@ -122,7 +122,7 @@ export default function Comparativa() {
         </div>
         <div className="tabela-box">
           <table style={{ minWidth: 2000 }}>
-            <thead><tr><th>Atlética</th><th>Reels em Agosto</th><th>Reels total</th><th>Reels período</th><th>Reels pelo contrato</th><th>Resultados Junho–Agosto</th><th>Resultados Setembro–Novembro</th><th>Stories Junho–Agosto</th><th>Stories Setembro–Novembro</th><th>Quantidade de semanas</th><th>Contrato</th><th>Tempo desde o início</th><th>Tempo para o fim</th><th>Reuniões desde 22/09</th><th>Status</th></tr></thead>
+            <thead><tr><th>Atlética</th><th>Reels em Agosto</th><th>Reels total</th><th>Reels período</th><th>Reels pelo contrato</th><th>Resultados Junho–Agosto</th><th>Resultados Setembro–Novembro</th><th>Stories Junho–Agosto</th><th>Stories Setembro–Novembro</th><th>Contrato</th><th>Tempo desde o início</th><th>Tempo para o fim</th><th>Quantidade de semanas</th><th>Reuniões desde 22/09</th><th>Status</th></tr></thead>
             <tbody>
               {atleticas.map((a) => {
                 const sem = semanasParceria(a)
@@ -154,7 +154,6 @@ export default function Comparativa() {
                     <td><Resultado r={resSN[a.id]} tem={a.id in resSN} /></td>
                     <td><Stories v={stJA[a.id]} tem={a.id in stJA} /></td>
                     <td><Stories v={stSN[a.id]} tem={a.id in stSN} /></td>
-                    <td style={{ textAlign: 'center', fontWeight: 700, fontSize: 15 }}>{sem === null ? '—' : `${sem} ${sem === 1 ? 'semana' : 'semanas'}`}</td>
                     <td style={{ fontSize: 13, color: 'var(--texto-suave)', lineHeight: 1.5, whiteSpace: 'nowrap' }}>
                       {a.inicio_contrato || a.fim_contrato ? (
                         <>
@@ -166,6 +165,7 @@ export default function Comparativa() {
                     </td>
                     <td><Tempo t={tempoDesdeInicio(a.inicio_contrato)} /></td>
                     <td><Tempo t={tempoParaFim(a.fim_contrato)} /></td>
+                    <td style={{ textAlign: 'center', fontWeight: 700, fontSize: 15 }}>{sem === null ? '—' : `${sem} ${sem === 1 ? 'semana' : 'semanas'}`}</td>
                     <td style={{ minWidth: 340, maxWidth: 460 }}>
                       {(reunioes[a.id] ?? []).length === 0 ? <Vazio /> : (
                         <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
