@@ -129,7 +129,7 @@ export default function Comparativa() {
                 const meses = mesesParceria(a.inicio_contrato, a.fim_contrato)
                 return (
                   <tr key={a.id}>
-                    <td style={{ verticalAlign: 'top' }}>
+                    <td style={{ verticalAlign: 'middle' }}>
                       <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                         <Numero n={a.numero} />
                         <strong>{a.nome}</strong>
@@ -178,7 +178,7 @@ export default function Comparativa() {
                         </div>
                       )}
                     </td>
-                    <td style={{ verticalAlign: 'top' }}>
+                    <td style={{ verticalAlign: 'middle' }}>
                       <label className="sr-only" htmlFor={'stc' + a.id}>Status de {a.nome}</label>
                       <select id={'stc' + a.id} value={a.status_comparativa || ''} onChange={(e) => mudarStatus(a.id, e.target.value)}
                         style={{ minHeight: 36, borderRadius: 999, padding: '0 10px', fontWeight: 700, border: '1px solid var(--borda-campo)', ...(STATUS_COMP[a.status_comparativa] || {}) }}>
