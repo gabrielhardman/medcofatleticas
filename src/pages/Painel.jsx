@@ -216,7 +216,7 @@ export default function Painel({ usuario }) {
         </div>
         <div className="tabela-box">
           <table>
-            <thead><tr><th>Atlética</th><th>Reels</th><th>Resultado</th><th>Stories</th><th>Quantidade de semanas</th><th>Tempo desde o início</th><th>Tempo para o fim</th><th>Contrato</th><th>Cidade</th><th>Entrar em contato?</th><th>Status</th></tr></thead>
+            <thead><tr><th>Atlética</th><th>Reels</th><th>Resultado</th><th>Stories</th><th>Quantidade de semanas</th><th>Tempo desde o início</th><th>Tempo para o fim</th><th>Contrato</th><th>Cidade</th><th>Status</th></tr></thead>
             <tbody>
               {linhas.map((a) => (
                 <tr key={a.id}>
@@ -270,15 +270,6 @@ export default function Painel({ usuario }) {
                     ) : '—'}
                   </td>
                   <td>{a.cidade ? `${a.cidade}/${a.estado}` : '—'}</td>
-                  <td>
-                    <label className="sr-only" htmlFor={'cont' + a.id}>Entrar em contato com {a.nome}?</label>
-                    <select id={'cont' + a.id} value={a.entrar_contato === true ? 'sim' : a.entrar_contato === false ? 'nao' : ''}
-                      onChange={(e) => mudarCampo(a.id, 'entrar_contato', e.target.value === '' ? null : e.target.value === 'sim')}
-                      style={{ minHeight: 36, borderRadius: 999, padding: '0 10px', fontWeight: 700, border: '1px solid var(--borda-campo)',
-                        ...CORES_PILL[a.entrar_contato === true ? 'vermelho' : a.entrar_contato === false ? 'verde' : 'cinza'] }}>
-                      <option value="">—</option><option value="sim">Sim</option><option value="nao">Não</option>
-                    </select>
-                  </td>
                   <td>
                     <label className="sr-only" htmlFor={'status' + a.id}>Status de {a.nome}</label>
                     <select id={'status' + a.id} value={a.status || ''} onChange={(e) => mudarStatus(a.id, e.target.value)}
