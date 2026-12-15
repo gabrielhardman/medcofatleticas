@@ -107,7 +107,7 @@ export default function Comparativa() {
           <span className="legenda">Reels em Agosto: total do relatório Junho–Agosto. Reels total: total postado hoje (painel). Reels período: total − agosto. Reels pelo contrato: meta de hoje, igual ao painel. Status ainda em branco.</span>
         </div>
         <div className="tabela-box">
-          <table>
+          <table style={{ minWidth: 2000 }}>
             <thead><tr><th>Atlética</th><th>Reels em Agosto</th><th>Reels total</th><th>Reels período</th><th>Reels pelo contrato</th><th>Resultados Junho–Agosto</th><th>Resultados Setembro–Novembro</th><th>Stories Junho–Agosto</th><th>Stories Setembro–Novembro</th><th>Quantidade de semanas</th><th>Tempo desde o início</th><th>Tempo para o fim</th><th>Contrato</th><th>Reuniões desde 22/09</th><th>Status</th></tr></thead>
             <tbody>
               {atleticas.map((a) => {
