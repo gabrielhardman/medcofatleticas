@@ -8,7 +8,7 @@ import Calendario from '../components/Calendario'
 
 const FILTROS = [
   { id: 'todas', rotulo: 'Todas' },
-  { id: 'stories', rotulo: 'Stories ruins' },
+  { id: 'stories', rotulo: 'Stories pendentes' },
   { id: 'reels', rotulo: 'Reels com pendência' },
 ]
 
@@ -88,7 +88,7 @@ export default function Painel({ usuario }) {
     .slice(0, 5)
   const porId = Object.fromEntries(atleticas.map((a) => [a.id, a]))
 
-  const storiesBaixo = atleticas.filter((a) => a.stories === 'Ruim')
+  const storiesBaixo = atleticas.filter((a) => a.stories === 'Ruim' || a.stories === 'Irregular')
   const reelsPend = atleticas.filter(temPendenciaReels).sort((x, y) => reelsFaltando(y) - reelsFaltando(x))
 
   let linhas = atleticas
@@ -159,8 +159,8 @@ export default function Painel({ usuario }) {
 
       <section className="kpis" aria-label="Resumo">
         <div className="kpi"><span className="legenda">Atléticas parceiras</span><strong>{atleticas.length}</strong></div>
-        <div className="kpi"><span className="legenda">Stories ruins</span><strong className="alerta">{storiesBaixo.length}</strong>
-          <span className="legenda">{atleticas.filter((a) => a.stories === 'Irregular').length} irregulares · {atleticas.filter((a) => !a.stories).length} sem avaliação</span></div>
+        <div className="kpi"><span className="legenda">Stories pendentes</span><strong className="alerta">{storiesBaixo.length}</strong>
+          <span className="legenda">{atleticas.filter((a) => a.stories === 'Ruim').length} ruins · {atleticas.filter((a) => a.stories === 'Irregular').length} irregulares · {atleticas.filter((a) => !a.stories).length} sem avaliação</span></div>
         <div className="kpi"><span className="legenda">Reels com pendência</span><strong className="alerta">{reelsPend.length}</strong>
           <span className="legenda">faltando 3 ou mais reels</span></div>
         <Link to="/sugeridas" className="kpi" style={{ textDecoration: 'none', color: 'inherit' }}>
@@ -191,8 +191,8 @@ export default function Painel({ usuario }) {
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: 16, alignItems: 'start' }}>
             <ListaPendencias titulo="Reels" cor="var(--vermelho)" fundo="var(--aviso-vermelho)" vazio="Nenhuma pendência de reels."
               itens={reelsPend.map((a) => ({ id: a.id, nome: a.nome, info: `${a.reels_postados ?? 0}/${reelsDevidos(a)}`, destaque: `−${reelsFaltando(a)}` }))} />
-            <ListaPendencias titulo="Stories ruins" cor="#C98200" fundo="var(--aviso-amarelo)" vazio="Nenhuma pendência de stories."
-              itens={storiesBaixo.map((a) => ({ id: a.id, nome: a.nome, info: a.pendencia_stories || '' }))} />
+            <ListaPendencias titulo="Stories pendentes" cor="#C98200" fundo="var(--aviso-amarelo)" vazio="Nenhuma pendência de stories."
+              itens={storiesBaixo.map((a) => ({ id: a.id, nome: a.nome, info: a.stories }))} />
           </div>
         </section>
       </div>
