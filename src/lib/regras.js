@@ -168,3 +168,13 @@ export function reelsFaltando(a) {
   return Math.max(0, devidos - (a.reels_postados ?? 0))
 }
 export const temPendenciaReels = (a) => reelsFaltando(a) >= LIMITE_PENDENCIA_REELS
+
+// Semanas completas de parceria, do início do contrato até hoje (ou até o fim, se já acabou). Sempre para baixo.
+export function semanasParceria(a) {
+  if (!a.inicio_contrato) return null
+  const hoje = hojeSemHora()
+  const ini = dataLocal(a.inicio_contrato)
+  if (ini > hoje) return 0
+  const ate = a.fim_contrato && dataLocal(a.fim_contrato) < hoje ? dataLocal(a.fim_contrato) : hoje
+  return Math.floor(Math.round((ate - ini) / 86400000) / 7)
+}

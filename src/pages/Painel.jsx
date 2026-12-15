@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import { useDados } from '../lib/useDados'
-import { CORES_PILL, STATUS, STORIES_COR, TIPOS, reelsDevidos, reelsFaltando, LIMITE_PENDENCIA_REELS, temPendenciaReels, arrobaInsta, fmtData, mesesParceria, tempoDesdeInicio, tempoParaFim, fmtDataHora, sugestoes } from '../lib/regras'
+import { CORES_PILL, STATUS, STORIES_COR, TIPOS, reelsDevidos, reelsFaltando, LIMITE_PENDENCIA_REELS, temPendenciaReels, arrobaInsta, fmtData, mesesParceria, tempoDesdeInicio, tempoParaFim, semanasParceria, fmtDataHora, sugestoes } from '../lib/regras'
 import { BotaoWhats, Icone, Numero, Pill } from '../components/ui'
 import Calendario from '../components/Calendario'
 
@@ -208,7 +208,7 @@ export default function Painel({ usuario }) {
         </div>
         <div className="tabela-box">
           <table>
-            <thead><tr><th>Atlética</th><th>Grupo</th><th>Cidade</th><th>Reels</th><th>Stories</th><th>Tempo desde o início</th><th>Tempo para o fim</th><th>Contrato</th><th>Status</th></tr></thead>
+            <thead><tr><th>Atlética</th><th>Grupo</th><th>Cidade</th><th>Reels</th><th>Stories</th><th>Quantidade de semanas</th><th>Tempo desde o início</th><th>Tempo para o fim</th><th>Contrato</th><th>Status</th></tr></thead>
             <tbody>
               {linhas.map((a) => (
                 <tr key={a.id}>
@@ -241,6 +241,9 @@ export default function Painel({ usuario }) {
                       style={{ minHeight: 36, borderRadius: 999, padding: '0 10px', fontWeight: 700, border: '1px solid var(--borda-campo)', ...CORES_PILL[STORIES_COR[a.stories] || 'cinza'] }}>
                       <option value="">Sem dado</option><option>100%</option><option>&gt;50%</option><option>&lt;50%</option>
                     </select>
+                  </td>
+                  <td style={{ textAlign: 'center', fontWeight: 700, fontSize: 15 }}>
+                    {(() => { const n = semanasParceria(a); return n === null ? '—' : `${n} ${n === 1 ? 'semana' : 'semanas'}` })()}
                   </td>
                   <td><TempoCelula t={tempoDesdeInicio(a.inicio_contrato)} /></td>
                   <td><TempoCelula t={tempoParaFim(a.fim_contrato)} alerta /></td>
