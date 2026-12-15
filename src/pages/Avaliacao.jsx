@@ -1,18 +1,12 @@
 import { Fragment, useEffect, useState } from 'react'
 import { supabase } from '../lib/supabase'
-import { STATUS, STORIES_COR, fmtData, mesesParceria, semanasParceria, tempoDesdeInicio, tempoParaFim } from '../lib/regras'
+import { STORIES_COR, fmtData, mesesParceria } from '../lib/regras'
 import { Numero, Pill } from '../components/ui'
 
 // Vitrine de relatório (somente leitura). Cada linha é uma "foto" guardada na tabela "avaliacoes":
 // não lê nem altera a tabela principal de atléticas, nem se liga a nenhuma outra aba.
 
 const RESULTADO_COR = { 'Cumpriu': 'verde', 'Cumpriu parcialmente': 'amarelo', 'Não cumpriu': 'vermelho', 'Nova': 'azul' }
-const SITUACAO_COR = { 'Dentro do combinado': 'verde', 'Atenção necessária': 'amarelo', 'Fora do combinado': 'vermelho' }
-
-function Tempo({ t }) {
-  if (!t) return <span className="legenda">—</span>
-  return <strong style={{ fontSize: 15, whiteSpace: 'nowrap', color: t.futuro || t.encerrado ? 'var(--texto-suave)' : 'var(--grafite)' }}>{t.texto}</strong>
-}
 
 export default function Avaliacao({ periodo, titulo }) {
   const [linhas, setLinhas] = useState([])
@@ -73,11 +67,10 @@ export default function Avaliacao({ periodo, titulo }) {
         </div>
         <div className="tabela-box">
           <table>
-            <thead><tr><th>Atlética</th><th>Reels</th><th>Resultado</th><th>Stories</th><th>Quantidade de semanas</th><th>Tempo desde o início</th><th>Tempo para o fim</th><th>Contrato</th><th>Cidade</th><th>Entrar em contato?</th><th>Status</th></tr></thead>
+            <thead><tr><th>Atlética</th><th>Reels</th><th>Resultado</th><th>Stories</th><th>Contrato</th></tr></thead>
             <tbody>
               {linhas.map((l) => {
                 const a = l // a "foto" já traz número, cidade e datas do contrato
-                const sem = semanasParceria(a, ref)
                 const meses = mesesParceria(a.inicio_contrato, a.fim_contrato)
                 return (
                   <Fragment key={l.id}>
@@ -93,20 +86,10 @@ export default function Avaliacao({ periodo, titulo }) {
                       </td>
                       <td>{l.resultado ? <Pill cor={RESULTADO_COR[l.resultado]}>{l.resultado}</Pill> : '—'}</td>
                       <td>{l.stories ? <Pill cor={STORIES_COR[l.stories]}>{l.stories}</Pill> : <span className="legenda">Sem avaliação</span>}</td>
-                      <td style={{ textAlign: 'center', fontWeight: 700, fontSize: 15 }}>{sem === null ? '—' : `${sem} ${sem === 1 ? 'semana' : 'semanas'}`}</td>
-                      <td><Tempo t={tempoDesdeInicio(a.inicio_contrato, ref)} /></td>
-                      <td><Tempo t={tempoParaFim(a.fim_contrato, ref)} /></td>
                       <td style={{ fontSize: 13, color: 'var(--texto-suave)', lineHeight: 1.5, whiteSpace: 'nowrap' }}>
                         <div>Início: {fmtData(a.inicio_contrato)}</div>
                         <div>Fim: {fmtData(a.fim_contrato)}</div>
                         {meses !== null && <div>Parceria de {meses} {meses === 1 ? 'mês' : 'meses'}</div>}
-                      </td>
-                      <td>{a.cidade ? `${a.cidade}/${a.estado}` : '—'}</td>
-                      <td>{l.entrar_contato === null ? '—' : <Pill cor={l.entrar_contato ? 'vermelho' : 'verde'}>{l.entrar_contato ? 'Sim' : 'Não'}</Pill>}</td>
-                      <td>
-                        {l.status ? <span className="pill" style={STATUS[l.status]}>{l.status}</span>
-                          : l.situacao ? <Pill cor={SITUACAO_COR[l.situacao]}>{l.situacao}</Pill>
-                          : <Pill>Não avaliável</Pill>}
                       </td>
                     </tr>
                   </Fragment>
