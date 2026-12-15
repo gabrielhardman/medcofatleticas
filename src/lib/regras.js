@@ -139,7 +139,7 @@ export const STATUS = {
 }
 
 // Reels que a atlética já devia ter postado: meses completos desde o início (sempre para baixo).
-// Padrão: 1 reels por mês. Com regra própria (ex.: 4 ou 8 por ano), proporcional, também para baixo.
+// Padrão: 1 reels por mês. Com regra própria (ex.: 4 ou 8 por ano), conta por semestre (ver abaixo).
 // Depois do fim do contrato, para de contar.
 export function reelsDevidos(a) {
   if (!a.inicio_contrato) return null
@@ -148,7 +148,16 @@ export function reelsDevidos(a) {
   if (ini > hoje) return 0
   const ate = a.fim_contrato && dataLocal(a.fim_contrato) < hoje ? dataLocal(a.fim_contrato) : hoje
   const { meses } = mesesDias(ini, ate)
-  return a.reels_por_ano ? Math.floor((meses * a.reels_por_ano) / 12) : meses
+  if (!a.reels_por_ano) return meses
+  // Regra própria (ex.: 4 ou 8 por ano): a cota é por semestre e conta inteira assim que o semestre começa.
+  // Ex.: 4/ano → 2 no 1º semestre, 4 no 2º; 8/ano → 4 no 1º semestre, 8 no 2º.
+  const porSemestre = a.reels_por_ano / 2
+  let semestres = Math.floor(meses / 6) + 1
+  if (a.fim_contrato) {
+    const total = mesesDias(ini, dataLocal(a.fim_contrato)).meses
+    semestres = Math.min(semestres, Math.max(1, Math.ceil(total / 6)))
+  }
+  return Math.floor(semestres * porSemestre)
 }
 
 // Pendência de reels: quando faltam 3 ou mais (ex.: 2/5 é pendência, 3/5 não).
