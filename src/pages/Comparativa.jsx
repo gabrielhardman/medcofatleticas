@@ -61,6 +61,15 @@ export default function Comparativa() {
   const [reunioes, setReunioes] = useState({}) // atletica_id -> reuniões realizadas entre os dois relatórios
   const [erro, setErro] = useState('')
 
+  async function salvarObs(id, texto) {
+    const v = texto.trim() || null
+    const atual = atleticas.find((a) => a.id === id)
+    if ((atual?.observacao_comparativa ?? null) === v) return
+    setAtleticas((l) => l.map((a) => (a.id === id ? { ...a, observacao_comparativa: v } : a)))
+    const { error } = await supabase.from('atleticas').update({ observacao_comparativa: v }).eq('id', id)
+    if (error) setErro(error.message)
+  }
+
   async function mudarStatus(id, valor) {
     const v = valor || null
     setAtleticas((l) => l.map((a) => (a.id === id ? { ...a, status_comparativa: v } : a)))
@@ -72,7 +81,7 @@ export default function Comparativa() {
   useEffect(() => {
     (async () => {
       const [at, av, re] = await Promise.all([
-        supabase.from('atleticas').select('id,numero,nome,cidade,estado,inicio_contrato,fim_contrato,reels_por_ano,reels_postados,status_comparativa').order('numero'),
+        supabase.from('atleticas').select('id,numero,nome,cidade,estado,inicio_contrato,fim_contrato,reels_por_ano,reels_postados,status_comparativa,observacao_comparativa').order('numero'),
         supabase.from('avaliacoes').select('periodo,atletica_id,geral_realizados,resultado,stories'),
         // Reuniões realizadas de 22/09 (reunião da Zumbizeira) até o 2º relatório (14/12)
         supabase.from('reunioes').select('atletica_id,tipo,data,pauta').eq('status', 'realizada')
@@ -130,11 +139,11 @@ export default function Comparativa() {
       <section className="cartao">
         <div className="topo">
           <h2>Atléticas ({atleticas.length})</h2>
-          <span className="legenda">Reels em Agosto: total do relatório Junho–Agosto. Reels total: total postado hoje (painel). Reels período: total − agosto. Reels pelo contrato: meta de hoje, igual ao painel. Status: escolha manual, só desta análise.</span>
+          <span className="legenda">Reels em Agosto: total do relatório Junho–Agosto. Reels total: total postado hoje (painel). Reels período: total − agosto. Reels pelo contrato: meta de hoje, igual ao painel. Status e Observação: editáveis, só desta análise (salvam ao sair do campo).</span>
         </div>
         <div className="tabela-box">
-          <table style={{ minWidth: 2000 }}>
-            <thead><tr><th>Atlética</th><th>Reels em Agosto</th><th>Reels total</th><th>Reels período</th><th>Reels pelo contrato</th><th>Resultados Junho–Agosto</th><th>Resultados Setembro–Novembro</th><th>Stories Junho–Agosto</th><th>Stories Setembro–Novembro</th><th>Contrato</th><th>Tempo desde o início</th><th>Tempo para o fim</th><th style={{ minWidth: 150 }}>Quantidade de semanas</th><th>Reuniões desde 22/09</th><th>Status</th></tr></thead>
+          <table style={{ minWidth: 2350 }}>
+            <thead><tr><th>Atlética</th><th>Reels em Agosto</th><th>Reels total</th><th>Reels período</th><th>Reels pelo contrato</th><th>Resultados Junho–Agosto</th><th>Resultados Setembro–Novembro</th><th>Stories Junho–Agosto</th><th>Stories Setembro–Novembro</th><th>Contrato</th><th>Tempo desde o início</th><th>Tempo para o fim</th><th style={{ minWidth: 150 }}>Quantidade de semanas</th><th>Reuniões desde 22/09</th><th>Status</th><th>Observação</th></tr></thead>
             <tbody>
               {atleticas.map((a) => {
                 const sem = semanasParceria(a)
@@ -197,6 +206,12 @@ export default function Comparativa() {
                         <option value="">—</option>
                         {Object.keys(STATUS_COMP).map((st) => <option key={st} value={st}>{st}</option>)}
                       </select>
+                    </td>
+                    <td style={{ minWidth: 320 }}>
+                      <label className="sr-only" htmlFor={'obs' + a.id}>Observação de {a.nome}</label>
+                      <textarea id={'obs' + a.id} key={a.observacao_comparativa ?? ''} defaultValue={a.observacao_comparativa ?? ''}
+                        onBlur={(e) => salvarObs(a.id, e.target.value)} rows={5} placeholder="Escreva uma observação"
+                        style={{ width: '100%', minWidth: 300, fontSize: 13, lineHeight: 1.5, padding: 8, borderRadius: 8, border: '1px solid var(--borda-campo)', background: 'var(--cartao)', color: 'inherit', resize: 'vertical', fontFamily: 'inherit' }} />
                     </td>
                   </tr>
                 )
