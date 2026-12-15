@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { supabase } from '../lib/supabase'
 import { fmtData, mesesParceria, reelsDevidos, semanasParceria, tempoDesdeInicio, tempoParaFim } from '../lib/regras'
-import { Numero } from '../components/ui'
+import { Numero, Pill } from '../components/ui'
 
 // Análise comparativa 2026/2 — primeira versão: mesmas colunas do painel, só com as
 // informações fixas das atléticas. As colunas de comparação ainda serão definidas.
@@ -78,7 +78,7 @@ export default function Comparativa() {
                     <td style={{ textAlign: 'center' }}><Reels n={nov[a.id]} temRelatorio={a.id in nov} /></td>
                     <td style={{ textAlign: 'center' }}>
                       {(() => { const d = reelsDevidos(a); return d === null ? <Vazio /> : <strong style={{ fontSize: 16 }}>{d}</strong> })()}
-                      {a.reels_por_ano && <div className="legenda" style={{ fontSize: 12 }}>regra: {a.reels_por_ano}/ano</div>}
+                      {a.reels_por_ano && <div style={{ marginTop: 4 }}><Pill cor="amarelo">Regra própria: {a.reels_por_ano}/ano</Pill></div>}
                     </td>
                     <td><Vazio /></td>
                     <td><Vazio /></td>
