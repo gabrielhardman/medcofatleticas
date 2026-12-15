@@ -216,7 +216,7 @@ export default function Painel({ usuario }) {
         </div>
         <div className="tabela-box">
           <table>
-            <thead><tr><th>Atlética</th><th>Reels</th><th>Stories</th><th>Quantidade de semanas</th><th>Tempo desde o início</th><th>Tempo para o fim</th><th>Contrato</th><th>Cidade</th><th>Status</th></tr></thead>
+            <thead><tr><th>Atlética</th><th>Reels</th><th>Stories</th><th style={{ minWidth: 150 }}>Quantidade de semanas</th><th>Tempo desde o início</th><th>Tempo para o fim</th><th>Contrato</th><th>Cidade</th><th>Status</th></tr></thead>
             <tbody>
               {linhas.map((a) => (
                 <tr key={a.id}>
@@ -248,7 +248,7 @@ export default function Painel({ usuario }) {
                       <option value="">Sem avaliação</option>{STORIES_OPCOES.map((o) => <option key={o}>{o}</option>)}
                     </select>
                   </td>
-                  <td style={{ textAlign: 'center', fontWeight: 700, fontSize: 15 }}>
+                  <td style={{ textAlign: 'center', fontWeight: 700, fontSize: 15, minWidth: 150, whiteSpace: 'nowrap' }}>
                     {(() => { const n = semanasParceria(a); return n === null ? '—' : `${n} ${n === 1 ? 'semana' : 'semanas'}` })()}
                   </td>
                   <td><TempoCelula t={tempoDesdeInicio(a.inicio_contrato)} /></td>
