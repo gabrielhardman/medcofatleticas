@@ -68,6 +68,7 @@ export default function Layout({ usuario }) {
         <nav aria-label="Menu principal">
           <NavLink to="/" end><Icone nome="painel" />Painel</NavLink>
           <NavLink to="/avaliacao-junho-agosto"><Icone nome="check" />Avaliação Junho–Agosto</NavLink>
+          <NavLink to="/avaliacao-setembro-novembro"><Icone nome="check" />Avaliação Setembro–Novembro</NavLink>
           <NavLink to="/reunioes"><Icone nome="reunioes" />Reuniões futuras</NavLink>
           <NavLink to="/sugeridas"><Icone nome="alerta" />Reuniões sugeridas</NavLink>
           <NavLink to="/realizadas"><Icone nome="check" />Reuniões realizadas</NavLink>

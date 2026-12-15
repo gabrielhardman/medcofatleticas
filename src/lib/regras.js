@@ -143,9 +143,9 @@ export const STATUS = {
 // Reels que a atlética já devia ter postado: meses completos desde o início (sempre para baixo).
 // Padrão: 1 reels por mês. Com regra própria (ex.: 4 ou 8 por ano), conta por semestre (ver abaixo).
 // Depois do fim do contrato, para de contar.
-export function reelsDevidos(a) {
+export function reelsDevidos(a, ref) {
   if (!a.inicio_contrato) return null
-  const hoje = hojeSemHora()
+  const hoje = ref ? dataLocal(ref) : hojeSemHora()
   const ini = dataLocal(a.inicio_contrato)
   if (ini > hoje) return 0
   const ate = a.fim_contrato && dataLocal(a.fim_contrato) < hoje ? dataLocal(a.fim_contrato) : hoje

@@ -1,12 +1,10 @@
 import { Fragment, useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
-import { CORES_PILL, STORIES_COR, fmtData, mesesParceria, semanasParceria, tempoDesdeInicio, tempoParaFim } from '../lib/regras'
+import { STATUS, STORIES_COR, fmtData, mesesParceria, semanasParceria, tempoDesdeInicio, tempoParaFim } from '../lib/regras'
 import { Numero, Pill } from '../components/ui'
 
-// Relatório de um período passado (somente leitura). Os dados vêm da tabela "avaliacoes",
-// separada da tabela principal: nada aqui altera o painel.
-const PERIODO = 'Junho–Agosto 2026'
+// Vitrine de relatório (somente leitura). Cada linha é uma "foto" guardada na tabela "avaliacoes":
+// não lê nem altera a tabela principal de atléticas, nem se liga a nenhuma outra aba.
 
 const RESULTADO_COR = { 'Cumpriu': 'verde', 'Cumpriu parcialmente': 'amarelo', 'Não cumpriu': 'vermelho', 'Nova': 'azul' }
 const SITUACAO_COR = { 'Dentro do combinado': 'verde', 'Atenção necessária': 'amarelo', 'Fora do combinado': 'vermelho' }
@@ -25,37 +23,37 @@ function Lista({ texto }) {
   )
 }
 
-export default function Avaliacao() {
+export default function Avaliacao({ periodo, titulo }) {
   const [linhas, setLinhas] = useState([])
-  const [atleticas, setAtleticas] = useState({})
   const [aberta, setAberta] = useState(null)
   const [erro, setErro] = useState('')
   const [carregando, setCarregando] = useState(true)
 
   useEffect(() => {
     (async () => {
-      const [av, at] = await Promise.all([
-        supabase.from('avaliacoes').select('*').eq('periodo', PERIODO).order('ordem'),
-        supabase.from('atleticas').select('id,numero,nome,cidade,estado,inicio_contrato,fim_contrato'),
-      ])
-      setErro(av.error?.message || at.error?.message || '')
+      setCarregando(true)
+      const av = await supabase.from('avaliacoes').select('*').eq('periodo', periodo).order('ordem')
+      setErro(av.error?.message || '')
       setLinhas(av.data ?? [])
-      setAtleticas(Object.fromEntries((at.data ?? []).map((a) => [a.id, a])))
+      setAberta(null)
       setCarregando(false)
     })()
-  }, [])
+  }, [periodo])
 
   if (carregando) return <p className="legenda">Carregando…</p>
 
-  const ref = linhas[0]?.data_referencia ?? '2026-09-23'
+  const ref = linhas[0]?.data_referencia
   const conta = (s) => linhas.filter((l) => l.situacao === s).length
+  const contaRes = (s) => linhas.filter((l) => l.resultado === s).length
+  const temSituacao = linhas.some((l) => l.situacao)
+  const ehJunAgo = periodo.startsWith('Junho')
 
   return (
     <>
       <header className="topo">
         <div>
-          <p className="legenda">Relatório preenchido em {fmtData(ref)} · dados da época, somente leitura</p>
-          <h1>Avaliação Junho–Agosto</h1>
+          <p className="legenda">Relatório de {fmtData(ref)} · dados da época, somente leitura</p>
+          <h1>{titulo}</h1>
         </div>
       </header>
 
@@ -63,10 +61,21 @@ export default function Avaliacao() {
 
       <section className="kpis" aria-label="Resumo do relatório">
         <div className="kpi"><span className="legenda">Atléticas acompanhadas</span><strong>{linhas.length}</strong></div>
-        <div className="kpi"><span className="legenda">Dentro do combinado</span><strong style={{ color: 'var(--verde-texto)' }}>{conta('Dentro do combinado')}</strong></div>
-        <div className="kpi"><span className="legenda">Atenção necessária</span><strong style={{ color: 'var(--amarelo-texto)' }}>{conta('Atenção necessária')}</strong></div>
-        <div className="kpi"><span className="legenda">Fora do combinado</span><strong className="alerta">{conta('Fora do combinado')}</strong></div>
-        <div className="kpi"><span className="legenda">Novas / não avaliáveis</span><strong>{linhas.filter((l) => !l.situacao).length}</strong></div>
+        {temSituacao ? (
+          <>
+            <div className="kpi"><span className="legenda">Dentro do combinado</span><strong style={{ color: 'var(--verde-texto)' }}>{conta('Dentro do combinado')}</strong></div>
+            <div className="kpi"><span className="legenda">Atenção necessária</span><strong style={{ color: 'var(--amarelo-texto)' }}>{conta('Atenção necessária')}</strong></div>
+            <div className="kpi"><span className="legenda">Fora do combinado</span><strong className="alerta">{conta('Fora do combinado')}</strong></div>
+            <div className="kpi"><span className="legenda">Novas / não avaliáveis</span><strong>{linhas.filter((l) => !l.situacao).length}</strong></div>
+          </>
+        ) : (
+          <>
+            <div className="kpi"><span className="legenda">Cumpriu</span><strong style={{ color: 'var(--verde-texto)' }}>{contaRes('Cumpriu')}</strong></div>
+            <div className="kpi"><span className="legenda">Cumpriu parcialmente</span><strong style={{ color: 'var(--amarelo-texto)' }}>{contaRes('Cumpriu parcialmente')}</strong></div>
+            <div className="kpi"><span className="legenda">Não cumpriu</span><strong className="alerta">{contaRes('Não cumpriu')}</strong></div>
+            <div className="kpi"><span className="legenda">Stories pendentes</span><strong className="alerta">{linhas.filter((l) => l.stories === 'Ruim' || l.stories === 'Irregular').length}</strong></div>
+          </>
+        )}
       </section>
 
       <section className="cartao">
@@ -79,7 +88,7 @@ export default function Avaliacao() {
             <thead><tr><th>Atlética</th><th>Reels</th><th>Resultado</th><th>Stories</th><th>Quantidade de semanas</th><th>Tempo desde o início</th><th>Tempo para o fim</th><th>Contrato</th><th>Cidade</th><th>Entrar em contato?</th><th>Status</th></tr></thead>
             <tbody>
               {linhas.map((l) => {
-                const a = atleticas[l.atletica_id] ?? {}
+                const a = l // a "foto" já traz número, cidade e datas do contrato
                 const sem = semanasParceria(a, ref)
                 const meses = mesesParceria(a.inicio_contrato, a.fim_contrato)
                 const aberto = aberta === l.id
@@ -90,14 +99,14 @@ export default function Avaliacao() {
                         <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                           <Numero n={a.numero} />
                           <div>
-                            {l.atletica_id ? <Link to={`/atletica/${l.atletica_id}`} onClick={(e) => e.stopPropagation()} style={{ fontWeight: 700 }}>{l.nome}</Link> : <strong>{l.nome}</strong>}
+                            <strong>{l.nome}</strong>
                             <div className="legenda" style={{ fontSize: 12 }}>{aberto ? '▲ fechar detalhes' : '▼ ver detalhes'}</div>
                           </div>
                         </div>
                       </td>
                       <td style={{ whiteSpace: 'nowrap' }}>
-                        <strong style={{ fontSize: 15 }}>{l.geral_realizados ?? '?'}/{l.geral_esperados ?? '?'}</strong>
-                        <div className="legenda" style={{ fontSize: 12 }}>Jun–Ago: {l.periodo_realizados ?? '?'}/{l.periodo_esperados ?? '?'}</div>
+                        <strong style={{ fontSize: 15 }}>{l.geral_esperados === null && l.geral_realizados === null ? '—' : `${l.geral_realizados ?? 0}/${l.geral_esperados ?? '?'}`}</strong>
+                        {l.periodo_esperados !== null && <div className="legenda" style={{ fontSize: 12 }}>No período: {l.periodo_realizados ?? '?'}/{l.periodo_esperados}</div>}
                       </td>
                       <td>{l.resultado ? <Pill cor={RESULTADO_COR[l.resultado]}>{l.resultado}</Pill> : '—'}</td>
                       <td>{l.stories ? <Pill cor={STORIES_COR[l.stories]}>{l.stories}</Pill> : <span className="legenda">Sem avaliação</span>}</td>
@@ -111,12 +120,17 @@ export default function Avaliacao() {
                       </td>
                       <td>{a.cidade ? `${a.cidade}/${a.estado}` : '—'}</td>
                       <td>{l.entrar_contato === null ? '—' : <Pill cor={l.entrar_contato ? 'vermelho' : 'verde'}>{l.entrar_contato ? 'Sim' : 'Não'}</Pill>}</td>
-                      <td>{l.situacao ? <Pill cor={SITUACAO_COR[l.situacao]}>{l.situacao}</Pill> : <Pill>Não avaliável</Pill>}</td>
+                      <td>
+                        {l.status ? <span className="pill" style={STATUS[l.status]}>{l.status}</span>
+                          : l.situacao ? <Pill cor={SITUACAO_COR[l.situacao]}>{l.situacao}</Pill>
+                          : <Pill>Não avaliável</Pill>}
+                      </td>
                     </tr>
                     {aberto && (
                       <tr>
                         <td colSpan={11} style={{ background: 'var(--fundo)', padding: 16 }}>
                           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: 16 }}>
+                            {ehJunAgo && <>
                             <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
                               <strong>Reels do período</strong>
                               {l.obs && <span className="legenda" style={{ fontSize: 13 }}>{l.obs}</span>}
@@ -132,10 +146,19 @@ export default function Avaliacao() {
                               <strong style={{ color: 'var(--vermelho-escuro)' }}>Problemas identificados</strong>
                               <Lista texto={l.problemas} />
                             </div>
-                            <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-                              <strong>Pendência da MedCof com a atlética</strong>
-                              <span style={{ lineHeight: 1.5 }}>{l.pendencia_medcof || 'Não'}</span>
-                            </div>
+                            </>}
+                            {ehJunAgo && (
+                              <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+                                <strong>Pendência da MedCof com a atlética</strong>
+                                <span style={{ lineHeight: 1.5 }}>{l.pendencia_medcof || 'Não'}</span>
+                              </div>
+                            )}
+                            {!ehJunAgo && (
+                              <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+                                <strong>Pendências anotadas</strong>
+                                <span style={{ lineHeight: 1.5, whiteSpace: 'pre-line' }}>{l.pendencias || 'Nenhuma'}</span>
+                              </div>
+                            )}
                           </div>
                         </td>
                       </tr>
@@ -148,7 +171,7 @@ export default function Avaliacao() {
         </div>
       </section>
 
-      <section className="cartao">
+      {ehJunAgo && <section className="cartao">
         <h2>Considerações do responsável</h2>
         <p style={{ margin: 0, lineHeight: 1.6 }}>
           Acredito que grande parte do problema com minhas atléticas esteja no fato de eu ter entrado recentemente (há 1 mês) e também por a maioria
@@ -163,7 +186,7 @@ export default function Avaliacao() {
           <strong>Critério unificado adotado:</strong> a atlética é considerada em dia quando a diferença entre os Reels exigíveis e os Reels realizados
           é de até 2 publicações. A regularidade de Stories passa a impactar o score de engajamento, mas não altera, sozinha, o status de cumprimento dos Reels.
         </div>
-      </section>
+      </section>}
     </>
   )
 }

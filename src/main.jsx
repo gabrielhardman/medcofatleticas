@@ -77,7 +77,8 @@ function App() {
         <Route path="links" element={<Links />} />
         <Route path="importar" element={<Importar />} />
         <Route path="nova" element={<NovaAtletica />} />
-        <Route path="avaliacao-junho-agosto" element={<Avaliacao />} />
+        <Route path="avaliacao-junho-agosto" element={<Avaliacao key="ja" periodo="Junho–Agosto 2026" titulo="Avaliação Junho–Agosto" />} />
+        <Route path="avaliacao-setembro-novembro" element={<Avaliacao key="sn" periodo="Setembro–Novembro 2026" titulo="Avaliação Setembro–Novembro" />} />
         <Route path="*" element={<Navigate to="/" />} />
       </Route>
     </Routes>
