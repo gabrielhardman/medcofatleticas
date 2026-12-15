@@ -12,6 +12,13 @@ function Tempo({ t }) {
 
 const Vazio = () => <span className="legenda">—</span>
 
+const RESULTADO_COR = { 'Cumpriu': 'verde', 'Cumpriu parcialmente': 'amarelo', 'Não cumpriu': 'vermelho', 'Nova': 'azul' }
+function Resultado({ r, tem }) {
+  if (!tem) return <span className="legenda" style={{ fontSize: 13 }}>não estava</span>
+  if (!r) return <Vazio />
+  return <Pill cor={RESULTADO_COR[r] || 'cinza'}>{r}</Pill>
+}
+
 // Reels postados num relatório. Atlética fora do relatório aparece como "não estava".
 function Reels({ n, temRelatorio }) {
   if (!temRelatorio) return <span className="legenda" style={{ fontSize: 13 }}>não estava</span>
@@ -22,6 +29,8 @@ function Reels({ n, temRelatorio }) {
 export default function Comparativa() {
   const [atleticas, setAtleticas] = useState([])
   const [ago, setAgo] = useState({}) // atletica_id -> reels postados no relatório Junho–Agosto
+  const [resJA, setResJA] = useState({}) // atletica_id -> resultado em Junho–Agosto
+  const [resSN, setResSN] = useState({}) // atletica_id -> resultado em Setembro–Novembro
   const [erro, setErro] = useState('')
   const [carregando, setCarregando] = useState(true)
 
@@ -29,11 +38,14 @@ export default function Comparativa() {
     (async () => {
       const [at, av] = await Promise.all([
         supabase.from('atleticas').select('id,numero,nome,cidade,estado,inicio_contrato,fim_contrato,reels_por_ano,reels_postados').order('numero'),
-        supabase.from('avaliacoes').select('periodo,atletica_id,geral_realizados'),
+        supabase.from('avaliacoes').select('periodo,atletica_id,geral_realizados,resultado'),
       ])
       const mapa = (p) => Object.fromEntries((av.data ?? []).filter((r) => r.periodo === p).map((r) => [r.atletica_id, r.geral_realizados]))
       setAtleticas(at.data ?? [])
       setAgo(mapa('Junho–Agosto 2026'))
+      const res = (p) => Object.fromEntries((av.data ?? []).filter((r) => r.periodo === p).map((r) => [r.atletica_id, r.resultado]))
+      setResJA(res('Junho–Agosto 2026'))
+      setResSN(res('Setembro–Novembro 2026'))
       setErro(at.error?.message || av.error?.message || '')
       setCarregando(false)
     })()
@@ -55,11 +67,11 @@ export default function Comparativa() {
       <section className="cartao">
         <div className="topo">
           <h2>Atléticas ({atleticas.length})</h2>
-          <span className="legenda">Reels em Agosto: total do relatório Junho–Agosto. Reels total: total postado hoje (painel). Reels período: total − agosto. Reels pelo contrato: meta de hoje, igual ao painel. Resultado, Stories e Status ainda em branco.</span>
+          <span className="legenda">Reels em Agosto: total do relatório Junho–Agosto. Reels total: total postado hoje (painel). Reels período: total − agosto. Reels pelo contrato: meta de hoje, igual ao painel. Stories e Status ainda em branco.</span>
         </div>
         <div className="tabela-box">
           <table>
-            <thead><tr><th>Atlética</th><th>Reels em Agosto</th><th>Reels total</th><th>Reels período</th><th>Reels pelo contrato</th><th>Resultado</th><th>Stories</th><th>Quantidade de semanas</th><th>Tempo desde o início</th><th>Tempo para o fim</th><th>Contrato</th><th>Cidade</th><th>Status</th></tr></thead>
+            <thead><tr><th>Atlética</th><th>Reels em Agosto</th><th>Reels total</th><th>Reels período</th><th>Reels pelo contrato</th><th>Resultados Junho–Agosto</th><th>Resultados Setembro–Novembro</th><th>Stories</th><th>Quantidade de semanas</th><th>Tempo desde o início</th><th>Tempo para o fim</th><th>Contrato</th><th>Cidade</th><th>Status</th></tr></thead>
             <tbody>
               {atleticas.map((a) => {
                 const sem = semanasParceria(a)
@@ -87,7 +99,8 @@ export default function Comparativa() {
                       {(() => { const d = reelsDevidos(a); return d === null ? <Vazio /> : <strong style={{ fontSize: 16 }}>{d}</strong> })()}
                       {a.reels_por_ano && <div style={{ marginTop: 4 }}><Pill cor="amarelo">Regra própria: {a.reels_por_ano}/ano</Pill></div>}
                     </td>
-                    <td><Vazio /></td>
+                    <td><Resultado r={resJA[a.id]} tem={a.id in resJA} /></td>
+                    <td><Resultado r={resSN[a.id]} tem={a.id in resSN} /></td>
                     <td><Vazio /></td>
                     <td style={{ textAlign: 'center', fontWeight: 700, fontSize: 15 }}>{sem === null ? '—' : `${sem} ${sem === 1 ? 'semana' : 'semanas'}`}</td>
                     <td><Tempo t={tempoDesdeInicio(a.inicio_contrato)} /></td>
