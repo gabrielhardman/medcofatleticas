@@ -20,6 +20,9 @@ function TempoCelula({ t, alerta }) {
   return <strong style={{ fontSize: 15, color: cor, whiteSpace: 'nowrap' }}>{t.texto}</strong>
 }
 
+// Resultado: avaliação subjetiva dos reels, só para consulta na tabela.
+const RESULTADO_COR = { 'Cumpriu': 'verde', 'Cumpriu parcialmente': 'amarelo', 'Não cumpriu': 'vermelho' }
+
 // Reels: X (postados, editável) / Y (devidos até hoje, calculado). Vermelho se X < Y.
 function ReelsCelula({ a, onSalvar }) {
   const devidos = reelsDevidos(a)
@@ -98,6 +101,11 @@ export default function Painel({ usuario }) {
 
   async function mudarReels(id, valor) {
     await supabase.from('atleticas').update({ reels_postados: valor, atualizado_em: new Date() }).eq('id', id)
+    recarregar()
+  }
+
+  async function mudarCampo(id, campo, valor) {
+    await supabase.from('atleticas').update({ [campo]: valor, atualizado_em: new Date() }).eq('id', id)
     recarregar()
   }
 
@@ -208,7 +216,7 @@ export default function Painel({ usuario }) {
         </div>
         <div className="tabela-box">
           <table>
-            <thead><tr><th>Atlética</th><th>Reels</th><th>Stories</th><th>Quantidade de semanas</th><th>Tempo desde o início</th><th>Tempo para o fim</th><th>Contrato</th><th>Cidade</th><th>Status</th></tr></thead>
+            <thead><tr><th>Atlética</th><th>Reels</th><th>Resultado</th><th>Stories</th><th>Quantidade de semanas</th><th>Tempo desde o início</th><th>Tempo para o fim</th><th>Contrato</th><th>Cidade</th><th>Entrar em contato?</th><th>Status</th></tr></thead>
             <tbody>
               {linhas.map((a) => (
                 <tr key={a.id}>
@@ -234,6 +242,13 @@ export default function Painel({ usuario }) {
                     {a.reels_por_ano && <div style={{ marginTop: 4 }}><Pill cor="amarelo">Regra própria: {a.reels_por_ano}/ano</Pill></div>}
                   </td>
                   <td>
+                    <label className="sr-only" htmlFor={'res' + a.id}>Resultado dos reels de {a.nome}</label>
+                    <select id={'res' + a.id} value={a.resultado || ''} onChange={(e) => mudarCampo(a.id, 'resultado', e.target.value || null)}
+                      style={{ minHeight: 36, borderRadius: 999, padding: '0 10px', fontWeight: 700, border: '1px solid var(--borda-campo)', ...CORES_PILL[RESULTADO_COR[a.resultado] || 'cinza'] }}>
+                      <option value="">—</option>{Object.keys(RESULTADO_COR).map((o) => <option key={o}>{o}</option>)}
+                    </select>
+                  </td>
+                  <td>
                     <label className="sr-only" htmlFor={'st' + a.id}>Stories de {a.nome}</label>
                     <select id={'st' + a.id} value={a.stories || ''} onChange={(e) => mudarStories(a.id, e.target.value)}
                       style={{ minHeight: 36, borderRadius: 999, padding: '0 10px', fontWeight: 700, border: '1px solid var(--borda-campo)', ...CORES_PILL[STORIES_COR[a.stories] || 'cinza'] }}>
@@ -255,6 +270,15 @@ export default function Painel({ usuario }) {
                     ) : '—'}
                   </td>
                   <td>{a.cidade ? `${a.cidade}/${a.estado}` : '—'}</td>
+                  <td>
+                    <label className="sr-only" htmlFor={'cont' + a.id}>Entrar em contato com {a.nome}?</label>
+                    <select id={'cont' + a.id} value={a.entrar_contato === true ? 'sim' : a.entrar_contato === false ? 'nao' : ''}
+                      onChange={(e) => mudarCampo(a.id, 'entrar_contato', e.target.value === '' ? null : e.target.value === 'sim')}
+                      style={{ minHeight: 36, borderRadius: 999, padding: '0 10px', fontWeight: 700, border: '1px solid var(--borda-campo)',
+                        ...CORES_PILL[a.entrar_contato === true ? 'vermelho' : a.entrar_contato === false ? 'verde' : 'cinza'] }}>
+                      <option value="">—</option><option value="sim">Sim</option><option value="nao">Não</option>
+                    </select>
+                  </td>
                   <td>
                     <label className="sr-only" htmlFor={'status' + a.id}>Status de {a.nome}</label>
                     <select id={'status' + a.id} value={a.status || ''} onChange={(e) => mudarStatus(a.id, e.target.value)}

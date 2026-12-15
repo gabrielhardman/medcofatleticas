@@ -72,3 +72,5 @@ alter table public.atleticas add column if not exists grupo_whatsapp text;
 -- pendencias = bloco de pendências (bolinha amarela no painel)
 
 -- Multiusuário: cada atlética/reunião tem um dono (auth.uid()). Ver migração "multiusuario_dono" no Supabase.
+alter table public.atleticas add column if not exists resultado text;        -- Cumpriu / Cumpriu parcialmente / Não cumpriu (manual)
+alter table public.atleticas add column if not exists entrar_contato boolean; -- Entrar em contato? (manual)
