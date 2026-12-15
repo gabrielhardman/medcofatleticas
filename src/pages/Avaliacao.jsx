@@ -67,7 +67,7 @@ export default function Avaliacao({ periodo, titulo }) {
         </div>
         <div className="tabela-box">
           <table>
-            <thead><tr><th>Atlética</th><th>Reels</th><th>Resultado</th><th>Stories</th><th>Contrato</th></tr></thead>
+            <thead><tr><th>Atlética</th><th>Reels</th><th style={{ width: '1%', whiteSpace: 'nowrap' }}>Resultado</th><th>Stories</th><th>Contrato</th></tr></thead>
             <tbody>
               {linhas.map((l) => {
                 const a = l // a "foto" já traz número, cidade e datas do contrato
@@ -84,7 +84,7 @@ export default function Avaliacao({ periodo, titulo }) {
                       <td style={{ whiteSpace: 'nowrap' }}>
                         <strong style={{ fontSize: 15 }}>{l.geral_esperados === null && l.geral_realizados === null ? '—' : `${l.geral_realizados ?? 0}/${l.geral_esperados ?? '?'}`}</strong>
                       </td>
-                      <td>{l.resultado ? <Pill cor={RESULTADO_COR[l.resultado]}>{l.resultado}</Pill> : '—'}</td>
+                      <td style={{ width: '1%', whiteSpace: 'nowrap' }}>{l.resultado ? <Pill cor={RESULTADO_COR[l.resultado]}>{l.resultado}</Pill> : '—'}</td>
                       <td>{l.stories ? <Pill cor={STORIES_COR[l.stories]}>{l.stories}</Pill> : <span className="legenda">Sem avaliação</span>}</td>
                       <td style={{ fontSize: 13, color: 'var(--texto-suave)', lineHeight: 1.5, whiteSpace: 'nowrap' }}>
                         <div>Início: {fmtData(a.inicio_contrato)}</div>
