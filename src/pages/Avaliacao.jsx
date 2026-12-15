@@ -14,18 +14,8 @@ function Tempo({ t }) {
   return <strong style={{ fontSize: 15, whiteSpace: 'nowrap', color: t.futuro || t.encerrado ? 'var(--texto-suave)' : 'var(--grafite)' }}>{t.texto}</strong>
 }
 
-function Lista({ texto }) {
-  if (!texto) return <span className="legenda">—</span>
-  return (
-    <ul style={{ margin: 0, paddingLeft: 18, display: 'flex', flexDirection: 'column', gap: 4, lineHeight: 1.5 }}>
-      {texto.split('\n').filter(Boolean).map((l, i) => <li key={i}>{l}</li>)}
-    </ul>
-  )
-}
-
 export default function Avaliacao({ periodo, titulo }) {
   const [linhas, setLinhas] = useState([])
-  const [aberta, setAberta] = useState(null)
   const [erro, setErro] = useState('')
   const [carregando, setCarregando] = useState(true)
 
@@ -35,7 +25,6 @@ export default function Avaliacao({ periodo, titulo }) {
       const av = await supabase.from('avaliacoes').select('*').eq('periodo', periodo).order('ordem')
       setErro(av.error?.message || '')
       setLinhas(av.data ?? [])
-      setAberta(null)
       setCarregando(false)
     })()
   }, [periodo])
@@ -81,7 +70,6 @@ export default function Avaliacao({ periodo, titulo }) {
       <section className="cartao">
         <div className="topo">
           <h2>Atléticas no período</h2>
-          <span className="legenda">Toque numa linha para ver links, pontos positivos, problemas e pendências.</span>
         </div>
         <div className="tabela-box">
           <table>
@@ -91,17 +79,13 @@ export default function Avaliacao({ periodo, titulo }) {
                 const a = l // a "foto" já traz número, cidade e datas do contrato
                 const sem = semanasParceria(a, ref)
                 const meses = mesesParceria(a.inicio_contrato, a.fim_contrato)
-                const aberto = aberta === l.id
                 return (
                   <Fragment key={l.id}>
-                    <tr onClick={() => setAberta(aberto ? null : l.id)} style={{ cursor: 'pointer', background: aberto ? 'var(--fundo)' : undefined }}>
+                    <tr>
                       <td>
                         <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                           <Numero n={a.numero} />
-                          <div>
-                            <strong>{l.nome}</strong>
-                            <div className="legenda" style={{ fontSize: 12 }}>{aberto ? '▲ fechar detalhes' : '▼ ver detalhes'}</div>
-                          </div>
+                          <strong>{l.nome}</strong>
                         </div>
                       </td>
                       <td style={{ whiteSpace: 'nowrap' }}>
@@ -125,43 +109,6 @@ export default function Avaliacao({ periodo, titulo }) {
                           : <Pill>Não avaliável</Pill>}
                       </td>
                     </tr>
-                    {aberto && (
-                      <tr>
-                        <td colSpan={11} style={{ background: 'var(--fundo)', padding: 16 }}>
-                          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: 16 }}>
-                            {ehJunAgo && <>
-                            <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-                              <strong>Reels do período</strong>
-                              {l.obs && <span className="legenda" style={{ fontSize: 13 }}>{l.obs}</span>}
-                              {(l.links ?? []).length === 0 ? <span className="legenda">Sem links</span> : (l.links.map((k, i) => (
-                                <a key={i} href={k.url} target="_blank" rel="noreferrer" onClick={(e) => e.stopPropagation()}>{k.rotulo} ↗</a>
-                              )))}
-                            </div>
-                            <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-                              <strong style={{ color: 'var(--verde-texto)' }}>Pontos positivos</strong>
-                              <Lista texto={l.positivos} />
-                            </div>
-                            <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-                              <strong style={{ color: 'var(--vermelho-escuro)' }}>Problemas identificados</strong>
-                              <Lista texto={l.problemas} />
-                            </div>
-                            </>}
-                            {ehJunAgo && (
-                              <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-                                <strong>Pendência da MedCof com a atlética</strong>
-                                <span style={{ lineHeight: 1.5 }}>{l.pendencia_medcof || 'Não'}</span>
-                              </div>
-                            )}
-                            {!ehJunAgo && (
-                              <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-                                <strong>Pendências anotadas</strong>
-                                <span style={{ lineHeight: 1.5, whiteSpace: 'pre-line' }}>{l.pendencias || 'Nenhuma'}</span>
-                              </div>
-                            )}
-                          </div>
-                        </td>
-                      </tr>
-                    )}
                   </Fragment>
                 )
               })}
