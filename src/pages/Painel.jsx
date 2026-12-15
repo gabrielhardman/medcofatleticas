@@ -216,7 +216,7 @@ export default function Painel({ usuario }) {
         </div>
         <div className="tabela-box">
           <table>
-            <thead><tr><th>Atlética</th><th>Reels</th><th>Resultado</th><th>Stories</th><th>Quantidade de semanas</th><th>Tempo desde o início</th><th>Tempo para o fim</th><th>Contrato</th><th>Cidade</th><th>Status</th></tr></thead>
+            <thead><tr><th>Atlética</th><th>Reels</th><th>Stories</th><th>Quantidade de semanas</th><th>Tempo desde o início</th><th>Tempo para o fim</th><th>Contrato</th><th>Cidade</th><th>Status</th></tr></thead>
             <tbody>
               {linhas.map((a) => (
                 <tr key={a.id}>
@@ -240,13 +240,6 @@ export default function Painel({ usuario }) {
                   <td>
                     <ReelsCelula a={a} onSalvar={(v) => mudarReels(a.id, v)} />
                     {a.reels_por_ano && <div style={{ marginTop: 4 }}><Pill cor="amarelo">Regra própria: {a.reels_por_ano}/ano</Pill></div>}
-                  </td>
-                  <td>
-                    <label className="sr-only" htmlFor={'res' + a.id}>Resultado dos reels de {a.nome}</label>
-                    <select id={'res' + a.id} value={a.resultado || ''} onChange={(e) => mudarCampo(a.id, 'resultado', e.target.value || null)}
-                      style={{ minHeight: 36, borderRadius: 999, padding: '0 10px', fontWeight: 700, border: '1px solid var(--borda-campo)', ...CORES_PILL[RESULTADO_COR[a.resultado] || 'cinza'] }}>
-                      <option value="">—</option>{Object.keys(RESULTADO_COR).map((o) => <option key={o}>{o}</option>)}
-                    </select>
                   </td>
                   <td>
                     <label className="sr-only" htmlFor={'st' + a.id}>Stories de {a.nome}</label>
