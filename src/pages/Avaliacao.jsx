@@ -106,7 +106,6 @@ export default function Avaliacao({ periodo, titulo }) {
                       </td>
                       <td style={{ whiteSpace: 'nowrap' }}>
                         <strong style={{ fontSize: 15 }}>{l.geral_esperados === null && l.geral_realizados === null ? '—' : `${l.geral_realizados ?? 0}/${l.geral_esperados ?? '?'}`}</strong>
-                        {l.periodo_esperados !== null && <div className="legenda" style={{ fontSize: 12 }}>No período: {l.periodo_realizados ?? '?'}/{l.periodo_esperados}</div>}
                       </td>
                       <td>{l.resultado ? <Pill cor={RESULTADO_COR[l.resultado]}>{l.resultado}</Pill> : '—'}</td>
                       <td>{l.stories ? <Pill cor={STORIES_COR[l.stories]}>{l.stories}</Pill> : <span className="legenda">Sem avaliação</span>}</td>
