@@ -12,14 +12,33 @@ function Tempo({ t }) {
 
 const Vazio = () => <span className="legenda">—</span>
 
+// Reels postados num relatório. Atlética fora do relatório aparece como "não estava".
+function Reels({ n, temRelatorio }) {
+  if (!temRelatorio) return <span className="legenda" style={{ fontSize: 13 }}>não estava</span>
+  if (n === null || n === undefined) return <Vazio />
+  return <strong style={{ fontSize: 16 }}>{n}</strong>
+}
+
 export default function Comparativa() {
   const [atleticas, setAtleticas] = useState([])
+  const [ago, setAgo] = useState({}) // atletica_id -> reels postados no relatório Junho–Agosto
+  const [nov, setNov] = useState({}) // atletica_id -> reels postados no relatório Setembro–Novembro
   const [erro, setErro] = useState('')
   const [carregando, setCarregando] = useState(true)
 
   useEffect(() => {
-    supabase.from('atleticas').select('id,numero,nome,cidade,estado,inicio_contrato,fim_contrato').order('numero')
-      .then(({ data, error }) => { setAtleticas(data ?? []); setErro(error?.message || ''); setCarregando(false) })
+    (async () => {
+      const [at, av] = await Promise.all([
+        supabase.from('atleticas').select('id,numero,nome,cidade,estado,inicio_contrato,fim_contrato').order('numero'),
+        supabase.from('avaliacoes').select('periodo,atletica_id,geral_realizados'),
+      ])
+      const mapa = (p) => Object.fromEntries((av.data ?? []).filter((r) => r.periodo === p).map((r) => [r.atletica_id, r.geral_realizados]))
+      setAtleticas(at.data ?? [])
+      setAgo(mapa('Junho–Agosto 2026'))
+      setNov(mapa('Setembro–Novembro 2026'))
+      setErro(at.error?.message || av.error?.message || '')
+      setCarregando(false)
+    })()
   }, [])
 
   if (carregando) return <p className="legenda">Carregando…</p>
@@ -38,11 +57,11 @@ export default function Comparativa() {
       <section className="cartao">
         <div className="topo">
           <h2>Atléticas ({atleticas.length})</h2>
-          <span className="legenda">Reels, Resultado, Stories e Status ficam em branco até definirmos a comparação.</span>
+          <span className="legenda">Reels: total postado no contrato, segundo cada relatório. Resultado, Stories e Status ainda em branco.</span>
         </div>
         <div className="tabela-box">
           <table>
-            <thead><tr><th>Atlética</th><th>Reels</th><th>Resultado</th><th>Stories</th><th>Quantidade de semanas</th><th>Tempo desde o início</th><th>Tempo para o fim</th><th>Contrato</th><th>Cidade</th><th>Status</th></tr></thead>
+            <thead><tr><th>Atlética</th><th>Reels em Agosto</th><th>Reels em Novembro</th><th>Resultado</th><th>Stories</th><th>Quantidade de semanas</th><th>Tempo desde o início</th><th>Tempo para o fim</th><th>Contrato</th><th>Cidade</th><th>Status</th></tr></thead>
             <tbody>
               {atleticas.map((a) => {
                 const sem = semanasParceria(a)
@@ -55,7 +74,8 @@ export default function Comparativa() {
                         <strong>{a.nome}</strong>
                       </div>
                     </td>
-                    <td><Vazio /></td>
+                    <td style={{ textAlign: 'center' }}><Reels n={ago[a.id]} temRelatorio={a.id in ago} /></td>
+                    <td style={{ textAlign: 'center' }}><Reels n={nov[a.id]} temRelatorio={a.id in nov} /></td>
                     <td><Vazio /></td>
                     <td><Vazio /></td>
                     <td style={{ textAlign: 'center', fontWeight: 700, fontSize: 15 }}>{sem === null ? '—' : `${sem} ${sem === 1 ? 'semana' : 'semanas'}`}</td>
