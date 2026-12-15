@@ -101,7 +101,7 @@ export default function Comparativa() {
         </div>
         <div className="tabela-box">
           <table>
-            <thead><tr><th>Atlética</th><th>Reels em Agosto</th><th>Reels total</th><th>Reels período</th><th>Reels pelo contrato</th><th>Resultados Junho–Agosto</th><th>Resultados Setembro–Novembro</th><th>Stories Junho–Agosto</th><th>Stories Setembro–Novembro</th><th>Quantidade de semanas</th><th>Tempo desde o início</th><th>Tempo para o fim</th><th>Contrato</th><th>Cidade</th><th>Status</th></tr></thead>
+            <thead><tr><th>Atlética</th><th>Reels em Agosto</th><th>Reels total</th><th>Reels período</th><th>Reels pelo contrato</th><th>Resultados Junho–Agosto</th><th>Resultados Setembro–Novembro</th><th>Stories Junho–Agosto</th><th>Stories Setembro–Novembro</th><th>Quantidade de semanas</th><th>Tempo desde o início</th><th>Tempo para o fim</th><th>Contrato</th><th>Status</th></tr></thead>
             <tbody>
               {atleticas.map((a) => {
                 const sem = semanasParceria(a)
@@ -145,7 +145,6 @@ export default function Comparativa() {
                         </>
                       ) : '—'}
                     </td>
-                    <td>{a.cidade ? `${a.cidade}/${a.estado}` : '—'}</td>
                     <td><Vazio /></td>
                   </tr>
                 )
