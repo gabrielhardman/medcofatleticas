@@ -51,6 +51,81 @@ function Reels({ n, temRelatorio }) {
   return <strong style={{ fontSize: 16 }}>{n}</strong>
 }
 
+// Avaliação final: resumo ao vivo do status escolhido em cada atlética (lê a mesma coluna da tabela)
+const CATEGORIAS = [
+  { chave: 'Completo', cor: '#2E9E55', pill: 'verde' },
+  { chave: 'Alerta', cor: '#E0A526', pill: 'amarelo' },
+  { chave: 'Entrar em contato', cor: '#D03B43', pill: 'vermelho' },
+  { chave: null, rotulo: 'Sem status', cor: '#9AA0A6', pill: 'cinza' },
+]
+
+function Pizza({ grupos, total }) {
+  const R = 90, C = 100
+  let ang = -Math.PI / 2
+  const fatias = grupos.filter((g) => g.lista.length > 0).map((g) => {
+    const frac = g.lista.length / total
+    const a0 = ang, a1 = ang + frac * 2 * Math.PI
+    ang = a1
+    if (frac >= 0.9999) return <circle key={g.rotulo} cx={C} cy={C} r={R} fill={g.cor} />
+    const x0 = C + R * Math.cos(a0), y0 = C + R * Math.sin(a0)
+    const x1 = C + R * Math.cos(a1), y1 = C + R * Math.sin(a1)
+    const grande = a1 - a0 > Math.PI ? 1 : 0
+    const meio = (a0 + a1) / 2
+    return (
+      <g key={g.rotulo}>
+        <path d={`M${C},${C} L${x0},${y0} A${R},${R} 0 ${grande} 1 ${x1},${y1} Z`} fill={g.cor} stroke="var(--cartao)" strokeWidth="2">
+          <title>{`${g.rotulo}: ${g.lista.length} (${Math.round(frac * 100)}%)`}</title>
+        </path>
+        {frac >= 0.06 && (
+          <text x={C + R * 0.62 * Math.cos(meio)} y={C + R * 0.62 * Math.sin(meio)} textAnchor="middle" dominantBaseline="central"
+            style={{ fill: '#fff', fontWeight: 800, fontSize: 15 }}>{Math.round(frac * 100)}%</text>
+        )}
+      </g>
+    )
+  })
+  return <svg viewBox="0 0 200 200" width="240" height="240" role="img" aria-label="Gráfico de pizza da avaliação final">{fatias}</svg>
+}
+
+function AvaliacaoFinal({ atleticas }) {
+  const grupos = CATEGORIAS.map((c) => ({
+    ...c, rotulo: c.rotulo || c.chave,
+    lista: atleticas.filter((a) => (c.chave === null ? !CATEGORIAS.some((k) => k.chave && k.chave === a.status_comparativa) : a.status_comparativa === c.chave)),
+  })).filter((g) => g.chave !== null || g.lista.length > 0)
+  const total = atleticas.length
+  if (!total) return null
+  return (
+    <section className="cartao">
+      <div className="topo"><h2>Avaliação final</h2><span className="legenda">Atualiza sozinha conforme o Status escolhido na tabela acima.</span></div>
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 32, alignItems: 'center' }}>
+        <Pizza grupos={grupos} total={total} />
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+          {grupos.map((g) => (
+            <div key={g.rotulo} style={{ display: 'flex', alignItems: 'center', gap: 10, fontSize: 15 }}>
+              <span style={{ width: 14, height: 14, borderRadius: 4, background: g.cor, display: 'inline-block' }} />
+              <strong>{g.rotulo}</strong>
+              <span className="legenda">{g.lista.length} de {total} ({Math.round((g.lista.length / total) * 100)}%)</span>
+            </div>
+          ))}
+        </div>
+      </div>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: 20, marginTop: 24 }}>
+        {grupos.map((g) => (
+          <div key={g.rotulo}>
+            <div style={{ marginBottom: 10 }}><Pill cor={g.pill}>{g.rotulo} · {g.lista.length}</Pill></div>
+            {g.lista.length === 0 ? <span className="legenda">Nenhuma</span> : (
+              <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'flex', flexDirection: 'column', gap: 8 }}>
+                {g.lista.map((a) => (
+                  <li key={a.id} style={{ display: 'flex', alignItems: 'center', gap: 8 }}><Numero n={a.numero} /><span>{a.nome}</span></li>
+                ))}
+              </ul>
+            )}
+          </div>
+        ))}
+      </div>
+    </section>
+  )
+}
+
 export default function Comparativa() {
   const [atleticas, setAtleticas] = useState([])
   const [ago, setAgo] = useState({}) // atletica_id -> reels postados no relatório Junho–Agosto
@@ -220,6 +295,7 @@ export default function Comparativa() {
           </table>
         </div>
       </section>
+      <AvaliacaoFinal atleticas={atleticas} />
     </>
   )
 }
