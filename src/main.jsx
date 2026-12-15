@@ -14,6 +14,7 @@ import Links from './pages/Links'
 import Importar from './pages/Importar'
 import NovaAtletica from './pages/NovaAtletica'
 import Avaliacao from './pages/Avaliacao'
+import Comparativa from './pages/Comparativa'
 import './theme.css'
 import { aplicarTema, temaSalvo } from './lib/tema'
 import { registrarServiceWorker } from './lib/notificacoes'
@@ -78,6 +79,7 @@ function App() {
         <Route path="importar" element={<Importar />} />
         <Route path="nova" element={<NovaAtletica />} />
         <Route path="avaliacao-junho-agosto" element={<Avaliacao key="ja" periodo="Junho–Agosto 2026" titulo="Avaliação Junho–Agosto" />} />
+        <Route path="analise-comparativa-2026-2" element={<Comparativa />} />
         <Route path="avaliacao-setembro-novembro" element={<Avaliacao key="sn" periodo="Setembro–Novembro 2026" titulo="Avaliação Setembro–Novembro" />} />
         <Route path="*" element={<Navigate to="/" />} />
       </Route>
