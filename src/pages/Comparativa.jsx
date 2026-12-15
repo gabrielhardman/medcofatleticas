@@ -68,10 +68,29 @@ export default function Comparativa() {
     <>
       <header className="topo">
         <div>
-          <p className="legenda">Em construção · por enquanto só as informações fixas de cada atlética</p>
+          <p className="legenda">Comparação entre os dois relatórios de acompanhamento do semestre</p>
           <h1>Análise comparativa 2026/2</h1>
         </div>
       </header>
+
+      <section className="cartao" style={{ gap: 12 }}>
+        <h2>Objetivo</h2>
+        <p style={{ margin: 0, lineHeight: 1.6, maxWidth: 900 }}>
+          Comparar o desempenho de cada atlética entre os dois relatórios do semestre: quantos reels postou no período, se cumpriu
+          o combinado e como evoluiu a regularidade dos stories. Assim fica claro quem melhorou, quem se manteve e quem piorou,
+          e onde concentrar o acompanhamento no próximo período.
+        </p>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: 12 }}>
+          <div style={{ background: 'var(--fundo)', borderRadius: 12, padding: '12px 16px' }}>
+            <span className="legenda" style={{ fontSize: 13 }}>1º relatório · Junho–Agosto</span>
+            <div style={{ fontFamily: 'var(--fonte-titulo)', fontWeight: 700, fontSize: 20 }}>23 de setembro de 2026</div>
+          </div>
+          <div style={{ background: 'var(--fundo)', borderRadius: 12, padding: '12px 16px' }}>
+            <span className="legenda" style={{ fontSize: 13 }}>2º relatório · Setembro–Novembro</span>
+            <div style={{ fontFamily: 'var(--fonte-titulo)', fontWeight: 700, fontSize: 20 }}>14 de dezembro de 2026</div>
+          </div>
+        </div>
+      </section>
 
       {erro && <p className="erro">Erro ao carregar: {erro}</p>}
 
