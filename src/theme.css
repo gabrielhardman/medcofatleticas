@@ -122,7 +122,7 @@ input:focus, select:focus, textarea:focus, button:focus-visible, a:focus-visible
 /* position: relative prende os rótulos invisíveis (.sr-only) dentro da caixa com rolagem;
    sem isso eles "vazavam" para a direita e o celular reduzia o zoom da página inteira */
 .tabela-box { position: relative; overflow-x: auto; }
-table { width: 100%; min-width: 1500px; border-collapse: collapse; font-size: 14px; }
+table { width: 100%; min-width: 1800px; border-collapse: collapse; font-size: 14px; }
 th { text-align: left; color: var(--texto-suave); font-size: 13px; padding: 10px 12px; border-bottom: 1px solid var(--borda); }
 td { padding: 10px 12px; border-bottom: 1px solid var(--linha); }
 td select { min-height: 36px; border: 1px solid var(--borda-campo); border-radius: 8px; padding: 0 6px; background: var(--cartao); }

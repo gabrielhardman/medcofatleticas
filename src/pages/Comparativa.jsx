@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { supabase } from '../lib/supabase'
-import { STORIES_COR, fmtData, mesesParceria, reelsDevidos, semanasParceria, tempoDesdeInicio, tempoParaFim } from '../lib/regras'
+import { STORIES_COR, TIPOS, fmtData, mesesParceria, reelsDevidos, semanasParceria, tempoDesdeInicio, tempoParaFim } from '../lib/regras'
 import { Numero, Pill } from '../components/ui'
 
 // Análise comparativa 2026/2 — primeira versão: mesmas colunas do painel, só com as
@@ -39,15 +39,22 @@ export default function Comparativa() {
   const [resSN, setResSN] = useState({}) // atletica_id -> resultado em Setembro–Novembro
   const [stJA, setStJA] = useState({}) // atletica_id -> stories em Junho–Agosto
   const [stSN, setStSN] = useState({}) // atletica_id -> stories em Setembro–Novembro
+  const [reunioes, setReunioes] = useState({}) // atletica_id -> reuniões realizadas entre os dois relatórios
   const [erro, setErro] = useState('')
   const [carregando, setCarregando] = useState(true)
 
   useEffect(() => {
     (async () => {
-      const [at, av] = await Promise.all([
+      const [at, av, re] = await Promise.all([
         supabase.from('atleticas').select('id,numero,nome,cidade,estado,inicio_contrato,fim_contrato,reels_por_ano,reels_postados').order('numero'),
         supabase.from('avaliacoes').select('periodo,atletica_id,geral_realizados,resultado,stories'),
+        // Reuniões realizadas de 22/09 (reunião da Zumbizeira) até o 2º relatório (14/12)
+        supabase.from('reunioes').select('atletica_id,tipo,data,pauta').eq('status', 'realizada')
+          .gte('data', '2026-09-22T00:00:00-03:00').lte('data', '2026-12-14T23:59:59-03:00').order('data'),
       ])
+      const porAtl = {}
+      for (const r of re.data ?? []) (porAtl[r.atletica_id] ??= []).push(r)
+      setReunioes(porAtl)
       const mapa = (p) => Object.fromEntries((av.data ?? []).filter((r) => r.periodo === p).map((r) => [r.atletica_id, r.geral_realizados]))
       setAtleticas(at.data ?? [])
       setAgo(mapa('Junho–Agosto 2026'))
@@ -57,7 +64,7 @@ export default function Comparativa() {
       const st = (p) => Object.fromEntries((av.data ?? []).filter((r) => r.periodo === p).map((r) => [r.atletica_id, r.stories]))
       setStJA(st('Junho–Agosto 2026'))
       setStSN(st('Setembro–Novembro 2026'))
-      setErro(at.error?.message || av.error?.message || '')
+      setErro(at.error?.message || av.error?.message || re.error?.message || '')
       setCarregando(false)
     })()
   }, [])
@@ -101,14 +108,14 @@ export default function Comparativa() {
         </div>
         <div className="tabela-box">
           <table>
-            <thead><tr><th>Atlética</th><th>Reels em Agosto</th><th>Reels total</th><th>Reels período</th><th>Reels pelo contrato</th><th>Resultados Junho–Agosto</th><th>Resultados Setembro–Novembro</th><th>Stories Junho–Agosto</th><th>Stories Setembro–Novembro</th><th>Quantidade de semanas</th><th>Tempo desde o início</th><th>Tempo para o fim</th><th>Contrato</th><th>Status</th></tr></thead>
+            <thead><tr><th>Atlética</th><th>Reels em Agosto</th><th>Reels total</th><th>Reels período</th><th>Reels pelo contrato</th><th>Resultados Junho–Agosto</th><th>Resultados Setembro–Novembro</th><th>Stories Junho–Agosto</th><th>Stories Setembro–Novembro</th><th>Quantidade de semanas</th><th>Tempo desde o início</th><th>Tempo para o fim</th><th>Contrato</th><th>Reuniões desde 22/09</th><th>Status</th></tr></thead>
             <tbody>
               {atleticas.map((a) => {
                 const sem = semanasParceria(a)
                 const meses = mesesParceria(a.inicio_contrato, a.fim_contrato)
                 return (
                   <tr key={a.id}>
-                    <td>
+                    <td style={{ verticalAlign: 'top' }}>
                       <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                         <Numero n={a.numero} />
                         <strong>{a.nome}</strong>
@@ -144,6 +151,18 @@ export default function Comparativa() {
                           {meses !== null && <div>Parceria de {meses} {meses === 1 ? 'mês' : 'meses'}</div>}
                         </>
                       ) : '—'}
+                    </td>
+                    <td style={{ minWidth: 340, maxWidth: 460 }}>
+                      {(reunioes[a.id] ?? []).length === 0 ? <Vazio /> : (
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+                          {reunioes[a.id].map((r, i) => (
+                            <div key={i} style={{ fontSize: 13, lineHeight: 1.5 }}>
+                              <strong>{fmtData(r.data)} · {TIPOS[r.tipo]?.rotulo}</strong>
+                              <div style={{ whiteSpace: 'pre-line' }}>{r.pauta || <span className="legenda">Sem resumo</span>}</div>
+                            </div>
+                          ))}
+                        </div>
+                      )}
                     </td>
                     <td><Vazio /></td>
                   </tr>
