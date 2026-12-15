@@ -22,20 +22,18 @@ function Reels({ n, temRelatorio }) {
 export default function Comparativa() {
   const [atleticas, setAtleticas] = useState([])
   const [ago, setAgo] = useState({}) // atletica_id -> reels postados no relatório Junho–Agosto
-  const [nov, setNov] = useState({}) // atletica_id -> reels postados no relatório Setembro–Novembro
   const [erro, setErro] = useState('')
   const [carregando, setCarregando] = useState(true)
 
   useEffect(() => {
     (async () => {
       const [at, av] = await Promise.all([
-        supabase.from('atleticas').select('id,numero,nome,cidade,estado,inicio_contrato,fim_contrato,reels_por_ano').order('numero'),
+        supabase.from('atleticas').select('id,numero,nome,cidade,estado,inicio_contrato,fim_contrato,reels_por_ano,reels_postados').order('numero'),
         supabase.from('avaliacoes').select('periodo,atletica_id,geral_realizados'),
       ])
       const mapa = (p) => Object.fromEntries((av.data ?? []).filter((r) => r.periodo === p).map((r) => [r.atletica_id, r.geral_realizados]))
       setAtleticas(at.data ?? [])
       setAgo(mapa('Junho–Agosto 2026'))
-      setNov(mapa('Setembro–Novembro 2026'))
       setErro(at.error?.message || av.error?.message || '')
       setCarregando(false)
     })()
@@ -57,11 +55,11 @@ export default function Comparativa() {
       <section className="cartao">
         <div className="topo">
           <h2>Atléticas ({atleticas.length})</h2>
-          <span className="legenda">Reels em Agosto/Novembro: total postado, segundo cada relatório. Reels pelo contrato: meta de hoje, igual ao painel. Resultado, Stories e Status ainda em branco.</span>
+          <span className="legenda">Reels em Agosto: total do relatório Junho–Agosto. Reels total: total postado hoje (painel). Reels período: total − agosto. Reels pelo contrato: meta de hoje, igual ao painel. Resultado, Stories e Status ainda em branco.</span>
         </div>
         <div className="tabela-box">
           <table>
-            <thead><tr><th>Atlética</th><th>Reels em Agosto</th><th>Reels em Novembro</th><th>Reels pelo contrato</th><th>Resultado</th><th>Stories</th><th>Quantidade de semanas</th><th>Tempo desde o início</th><th>Tempo para o fim</th><th>Contrato</th><th>Cidade</th><th>Status</th></tr></thead>
+            <thead><tr><th>Atlética</th><th>Reels em Agosto</th><th>Reels total</th><th>Reels período</th><th>Reels pelo contrato</th><th>Resultado</th><th>Stories</th><th>Quantidade de semanas</th><th>Tempo desde o início</th><th>Tempo para o fim</th><th>Contrato</th><th>Cidade</th><th>Status</th></tr></thead>
             <tbody>
               {atleticas.map((a) => {
                 const sem = semanasParceria(a)
@@ -75,7 +73,16 @@ export default function Comparativa() {
                       </div>
                     </td>
                     <td style={{ textAlign: 'center' }}><Reels n={ago[a.id]} temRelatorio={a.id in ago} /></td>
-                    <td style={{ textAlign: 'center' }}><Reels n={nov[a.id]} temRelatorio={a.id in nov} /></td>
+                    <td style={{ textAlign: 'center' }}>{a.reels_postados === null ? <Vazio /> : <strong style={{ fontSize: 16 }}>{a.reels_postados}</strong>}</td>
+                    <td style={{ textAlign: 'center' }}>
+                      {(() => {
+                        if (a.reels_postados === null) return <Vazio />
+                        // Atlética que não estava no relatório de agosto: tudo que postou é do período.
+                        const antigo = a.id in ago ? (ago[a.id] ?? 0) : 0
+                        const p = a.reels_postados - antigo
+                        return <strong style={{ fontSize: 16, color: p > 0 ? 'var(--verde-texto)' : p < 0 ? 'var(--vermelho-escuro)' : 'var(--grafite)' }}>{p > 0 ? `+${p}` : p}</strong>
+                      })()}
+                    </td>
                     <td style={{ textAlign: 'center' }}>
                       {(() => { const d = reelsDevidos(a); return d === null ? <Vazio /> : <strong style={{ fontSize: 16 }}>{d}</strong> })()}
                       {a.reels_por_ano && <div style={{ marginTop: 4 }}><Pill cor="amarelo">Regra própria: {a.reels_por_ano}/ano</Pill></div>}
