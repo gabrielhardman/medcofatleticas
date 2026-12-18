@@ -1,8 +1,8 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import { useDados } from '../lib/useDados'
-import { CORES_PILL, STATUS, STORIES_COR, STORIES_OPCOES, TIPOS, reelsDevidos, reelsFaltando, LIMITE_PENDENCIA_REELS, temPendenciaReels, arrobaInsta, fmtData, mesesParceria, tempoDesdeInicio, tempoParaFim, semanasParceria, fmtDataHora, sugestoes } from '../lib/regras'
+import { CORES_PILL, STATUS, STORIES_COR, STORIES_OPCOES, TIPOS, reelsDevidos, reelsFaltando, LIMITE_PENDENCIA_REELS, temPendenciaReels, arrobaInsta, fmtData, mesesParceria, tempoDesdeInicio, tempoParaFim, semanasParceria, fmtDataHora } from '../lib/regras'
 import { Icone, Numero, Pill } from '../components/ui'
 import Calendario from '../components/Calendario'
 
@@ -77,12 +77,8 @@ export default function Painel({ usuario }) {
   const [busca, setBusca] = useState('')
 
   const hoje = new Date()
-  const sug = useMemo(() => sugestoes(atleticas, reunioes), [atleticas, reunioes])
-  // Bimestre atual: jan–fev, mar–abr, …, nov–dez. Só contam sugestões previstas para esses 2 meses.
-  const mesIni = Math.floor(hoje.getMonth() / 2) * 2
-  const noBimestre = sug.filter((s) => s.alvo.getFullYear() === hoje.getFullYear() && Math.floor(s.alvo.getMonth() / 2) * 2 === mesIni)
-  const nomeMes = (m) => new Date(2000, m, 1).toLocaleDateString('pt-BR', { month: 'long' })
-  const rotuloBimestre = `${nomeMes(mesIni)} e ${nomeMes(mesIni + 1)}`
+  // Reuniões a agendar: todas as atléticas com status "Agendar reunião" no painel
+  const aAgendar = atleticas.filter((a) => a.status === 'Agendar reunião')
   // Mostra desde o início de hoje: a reunião de hoje não some depois que o horário passa.
   const inicioHoje = new Date(hoje.getFullYear(), hoje.getMonth(), hoje.getDate())
   const proximas = reunioes
@@ -171,9 +167,9 @@ export default function Painel({ usuario }) {
           <span className="legenda">{atleticas.filter((a) => a.stories === 'Ruim').length} ruins · {atleticas.filter((a) => a.stories === 'Irregular').length} irregulares · {atleticas.filter((a) => !a.stories).length} sem avaliação</span></div>
         <div className="kpi"><span className="legenda">Reels com pendência</span><strong className="alerta">{reelsPend.length}</strong>
           <span className="legenda">faltando 3 ou mais reels</span></div>
-        <Link to="/sugeridas" className="kpi" style={{ textDecoration: 'none', color: 'inherit' }}>
-          <span className="legenda">Reuniões a agendar</span><strong>{noBimestre.length}</strong>
-          <span className="legenda">previstas para {rotuloBimestre}</span></Link>
+        <div className="kpi">
+          <span className="legenda">Reuniões a agendar</span><strong>{aAgendar.length}</strong>
+          <span className="legenda">atléticas com status "Agendar reunião"</span></div>
       </section>
 
       <div className="linha">
